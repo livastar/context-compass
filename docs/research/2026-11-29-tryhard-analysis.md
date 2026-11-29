@@ -187,7 +187,7 @@ Local version checked: `codex-cli 0.171.0`. Doc pages read today on learn.chatgp
 
 ### Unverified or not found
 
-- **No install-time question mechanism was found.** The skills and plugin packaging pages describe no install hook, post-install script or setup prompt. I did not read every page, so treat "does not exist" as likely, not certain.
+- How the plugin "run setup" action (see `onboardingSkill` in section 8) appears in the CLI `/plugins` browser. Documented in general terms, not tested.
 - Whether hook commands run **outside** the sandbox and can reach the network without approval. The analytics example implies yes. Not confirmed in text I read.
 - Whether hooks in a plugin installed with `codex plugin add` from a GitHub marketplace count as "manually installed". tryhard's README says its plugin hook works after trust, which suggests yes for the CLI. Not confirmed.
 - Whether a standing preference saved by a setup step ("always run as a goal") satisfies the "explicitly requested" rule for `create_goal`. tryhard avoids the question by starting goals only from skills called by name.
@@ -197,11 +197,12 @@ Local version checked: `codex-cli 0.171.0`. Doc pages read today on learn.chatgp
 
 ### What this means for the setup question
 
-Since no install-time prompt was found, the realistic options are:
+Codex has an official setup hook for plugins: `onboardingSkill` (verified, see section 8). It runs when the user chooses setup after installing. It is not automatic and there is no install script. The realistic options are:
 
+0. **An onboarding skill** declared in `plugin.json` that asks the three questions and the counter question and saves the answers. This is the closest thing to "ask at install".
 1. **First-run setup inside the skill.** On first use the skill looks for a small config file. If missing, it asks the three questions (every complex task, plan mode, goal) and the counter question, saves the answers, and continues. In plan mode it can use the structured question tool. In default mode it asks in plain text.
 2. **An install script** run in the terminal that asks the questions and writes the config and the optional `AGENTS.md` block, as tryhard's `install.sh` does without questions.
-3. **Both**, with the script optional.
+3. **A mix**: onboarding skill as the main path, first-run check as the fallback for users who skipped setup.
 
 "Use it for every complex task" maps to either implicit invocation left on or an always-on `AGENTS.md` block. "With plan mode" maps to writing the brief into the plan. "With goal" maps to starting a Codex goal, subject to the unverified rule above.
 
@@ -314,7 +315,7 @@ The improved skill should be able to show, with numbers, that it beats plain Cod
 2. **Repo rule.** If any network call ships, should `AGENTS.md` and `CONTRIBUTING.md` get a scoped exception for the new plugin, or should the skill live in its own repo so Context Compass keeps its "no network" promise clean?
 3. **What counts as a use.** One count per skill run, per completed run, or per install? Should the site show uses, installs (from Agensi), or both?
 4. **Where it ships.** Free on GitHub as a Codex plugin, paid on Agensi, or both? This decides whether hooks and scripts are available, since Agensi-served copies may not carry them.
-5. **Agensi and the counter.** Are you willing to ask Agensi how their network audit treats a declared opt-in ping before building it?
+5. **Agensi and the counter.** Agensi already counts uses (section 8). Is that number enough for Agensi copies, and will you ask Agensi for an API or badge to show it on your site? A custom ping would then only be for the GitHub plugin.
 6. **livastar.observer backend.** What hosts the site today? Is a small API endpoint and a real privacy page acceptable there?
 7. **Name.** What is the skill called? It needs its own name and identity, not a variant of "tryhard".
 8. **Model scope.** GPT-6.2 only, like tryhard, or any model Codex runs?
@@ -327,8 +328,60 @@ The improved skill should be able to show, with numbers, that it beats plain Cod
 
 ---
 
+## 8. Additions and corrections from the second research pass
+
+Added after the first commit. These change some conclusions above.
+
+### Codex
+
+| Fact | Status | Source |
+| --- | --- | --- |
+| `onboardingSkill` in `.codex-plugin/plugin.json` (or `extensions.com.openai`) points at a packaged `SKILL.md`. "When users run setup after installation, it invokes the skill in a new conversation." | Verified, re-checked | developers.openai.com/plugins/build/plugins |
+| Plugin ZIPs that contain lifecycle hooks "cannot currently be submitted" to the public plugin directory. | Verified, re-checked | developers.openai.com/plugins/deploy/submission |
+| Docs conflict on whether plugin hooks run in the CLI or only in the desktop app. | Unverified | Build page vs Hooks page |
+| The hook runner spawns the command directly and its source has no sandbox reference. So hooks likely run outside the sandbox with network access. | Inferred from source, not tested | `codex-rs/hooks/src/engine/command_runner.rs` |
+| In workspace-write, `.agents` and `.codex` folders under the workspace are read-only. A skill script cannot keep state in a repo-level skill folder. | Verified by research pass | Agent approvals and security |
+| Hook commands get `PLUGIN_ROOT` and `PLUGIN_DATA`, and also `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA`. Whether skill-run commands get them is still open. | Verified by research pass (hooks only) | Plugin build docs |
+| `~/.codex/skills` still loads but is marked deprecated in source. The documented user path is `~/.agents/skills`. | Verified by research pass | `codex-rs/ext/skills/src/host_roots.rs` |
+| Goals: `/goal <objective>`, `/goal edit, pause, resume, clear`. `goals.max_goal_token_budget` sets the default and maximum budget. | Verified by research pass | Slash command docs, config reference |
+| No "always apply" flag for skills exists. The choices are implicit invocation or a line in `AGENTS.md`. | Verified absence in the schema read | Build skills |
+| The IDE extension does not support plugins. | Verified by research pass | learn.chatgpt.com/docs/plugins |
+| No author-facing usage numbers for skills or plugins. | Not found | Skills, plugins, build and submission pages |
+
+What this changes: a hook-based counter (option B in section 5) would keep the plugin out of OpenAI's public directory. That leaves the GitHub marketplace route only.
+
+### Agensi
+
+| Fact | Status | Source |
+| --- | --- | --- |
+| Skills are delivered through Agensi's MCP server. Nothing is installed on disk. | Verified by research pass, phrase found in saved copy | agensi.io/docs/how-agents-load-skills |
+| Bundled scripts are written to a temporary file, run, and removed. A script cannot read other package files. So no local counter file can persist for an Agensi-served copy. | Verified by research pass | agensi.io/docs/packaging |
+| Creator Studio reports "page views, add to carts, conversions, revenue, uses, reviews, and upvotes". A "use" is each time a signed-in person other than the creator uses the skill. | Verified, phrase found in saved copy | agensi.io/docs/creator-dashboard |
+| Review: eight automated checks, then AI review, then a person approves each new listing. `curl` and `fetch` raise a warning, not a failure. The network check fails on network calls combined with reading local data. | Verified by research pass | agensi.io/docs/review-and-approval |
+| Stated policy: network access "should be transparent", and creators must make "no undisclosed network calls". No rule names telemetry. | Verified by research pass | agensi.io/security, agensi.io/sell |
+| Listing text may not link to other websites, including the creator's own. | Verified by research pass, section number not re-checked | agensi.io/terms |
+| No public API or badge for use counts was found. | Not found | `/docs/api` returns 404 |
+| Whether a disclosed counter ping would be approved. | Unverified | Ask Agensi |
+
+What this changes:
+
+- **Agensi already counts uses.** For Agensi-served copies the number Stan wants exists in Creator Studio today, with no client code. The gap is getting it onto livastar.observer, since no public API was found. Options: ask Agensi for an API or badge, or update the site number by hand or by a scheduled read of the dashboard.
+- A custom counter is only needed for the GitHub plugin route.
+- Section 5's line that Creator Studio shows "views and installs" came from an older note in this repo. The current metric is "uses".
+
+### Prior art for anonymous counters
+
+- Homebrew: first-run notice before any event, opt out by command or env var, public aggregates (docs.brew.sh/Analytics).
+- Next.js: opt out by command or `NEXT_TELEMETRY_DISABLED=1`, a debug mode that prints instead of sending (nextjs.org/telemetry).
+- skills.sh: aggregate install counts only, honours `DISABLE_TELEMETRY=1` and `DO_NOT_TRACK=1` (skills.sh/docs/faq).
+- `consoledonottrack.com` no longer hosts the `DO_NOT_TRACK` proposal. Do not link to it. Honour the variable, cite skills.sh as a live example.
+
+All three are opt-out with a clear first-run notice. That is the common norm for CLI tools, though it still conflicts with this repo's current rule.
+
+---
+
 ## Method notes
 
 - tryhard was cloned read-only to a scratch folder and read: README, all five skills and their references, hook header and structure, installer, profile, AGENTS block, evals README and one scenario in full, test counts, and the sections of `why.md` on the loop, effort and avoided patterns. The hook body, the other nine scenarios and the full `why.md` were skimmed, not read line by line.
 - Nothing from tryhard was executed.
-- A separate background research pass on Codex and Agensi docs was still running when this file was written. Its results are not included here.
+- A separate background research pass on Codex and Agensi docs finished after the first version of this file. Its findings are in section 8. The ones marked "re-checked" were confirmed against the source page by the main session. The rest are the research pass's own readings and were not re-checked.
