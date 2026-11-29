@@ -12,14 +12,14 @@ Prior art: [AbhishekBarali/tryhard](https://github.com/AbhishekBarali/tryhard) v
 
 Stan can reply "approve all as recommended", or name the ids to change.
 
-Decisions D1 to D10 are already settled and are recorded in section 4. The items below are the ones still open.
+Decisions D1 to D11 are already settled and are recorded in section 4. The items below are the ones still open.
 
 | Id | Question | Recommended answer |
 | --- | --- | --- |
 | A1 (P3) | Skill name | `done-deal`. You agree the deal (criteria and max spend), it gets done, and it is proven done. Backups: `proof-loop`, `fair-finish`. Check the name is free on Agensi before the listing. |
 | A2 (P1) | Eval size | 12 tasks x 3 runs x 2 arms (72 runs). 6 tasks is too few to show a pass rate difference. |
 | A3 (P1) | Ship thresholds | The six thresholds in section 5.4. |
-| A4 (P2) | Visuals | 6 images as PNG plus 2 GIFs, designed explainers plus one real recorded run. Details in section 8. |
+| A4 (P2) | Visuals | Settled on 2026-11-29 as D11. No answer needed. |
 | A5 (P4) | Token counts | Run the full flow as a Codex goal with the approved budget as `token_budget`. Codex then reports real token use and enforces the cap itself. Fall back to rough counting when no goal can be started, and say so in the report. |
 | A6 (P4) | Onboarding | `onboardingSkill` points at the same main skill, which starts with setup when no settings exist. If Codex refuses that, add a thin setup skill of about ten lines that only hands over to the main skill. |
 | A7 (P5) | Price table upkeep | A dated JSON table in the repo, no runtime fetch. A monthly scheduled CI job opens an issue when the table is older than 45 days. Every price line shows the table date. |
@@ -102,6 +102,7 @@ Cost to change: Low means a text edit in one file. Medium means edits across ski
 | D8 | **Scope.** Any task, technical or not: a letter, a plan, an analysis, a code fix. | The agreed-criteria method does not depend on code. A wider audience on Agensi. | Coding only, which is easier to verify. | Medium. The eval set and rubric path would be cut. |
 | D9 | **Approach selection.** After criteria are agreed and before round one, list 2 or 3 candidate approaches with rough token and dollar estimates, pick one with one line on why, and ask only when options differ a lot in cost (about 2x or more) or in risk. If a round fails, switch approach and say so. | Repeating a failed approach is the main waste in loops. Showing the options makes the cost visible. | Single approach, retry on failure. Always ask the user. | Low for the 2x number. Medium to remove the step. |
 | D10 | **Install activation.** At install the user agrees to run the skill on every prompt and on every decision along the way: always-on, subject to the D4 threshold. Plan mode and goal mode are not install choices. They are ways the skill can work on a task. | One clear consent beats three mode questions. The threshold keeps always-on cheap. | The three original install choices (every complex task, plan mode, goal). By-name only. | Medium. Always-on is carried by a line in the user's `AGENTS.md`, since Codex has no always-apply flag for skills. |
+| D11 | **Visuals.** Designed animated explainers, 6 images: hero, install in 3 steps with the setup questions, the approval card, a run, the result, the proof chart. Delivered as PNG and GIF. Plus one real recorded run of the skill, made once the skill works. Agensi format limits apply: PNG or GIF, up to 6 screenshots, 10 MB each, no SVG. | Designed explainers are clear and can be made before the skill is finished. A real recording proves the skill exists and behaves as shown. The Agensi gallery sets the count and formats. | Real screenshots only, which are hard to read and cannot be made early. Designed images only, which prove nothing. Video only, which the Agensi gallery slots do not take. | Low for a single image. Medium to change the set: sources, exports and the listing are redone. |
 
 ### How each decision is carried out
 
@@ -276,23 +277,24 @@ Count:  from Codex goal usage. Price is approximate.
 
 ---
 
-## 8. Visuals plan (P2, recommended)
+## 8. Visuals plan (D11, settled)
 
-Six images, in the order the Agensi gallery shows them. Agensi allows up to 6 screenshots of 10 MB each and rejects SVG, so sources are SVG and exports are PNG and GIF, as the repo already does for the other skills.
+Six designed animated explainers, in the order the Agensi gallery shows them. Agensi limits: PNG or GIF, up to 6 screenshots, 10 MB each, no SVG. So sources are SVG and exports are PNG and GIF, as the repo already does for the other skills. Each image has a PNG still for the gallery and a GIF of its animation.
 
 | No. | Image | Shows | Format |
 | --- | --- | --- | --- |
-| 1 | Hero | One line promise, and the three parts: agree, work inside the budget, verified. | PNG |
-| 2 | Install in 3 steps | Add marketplace, install, run setup, with the three setup questions. | PNG and animated GIF |
-| 3 | Approval card | Criteria, budget and dollar price, as in 7.3. | PNG |
-| 4 | A run | Rounds, a failed check, the approach switch, running cost against the budget bar. | Animated GIF and a PNG still |
-| 5 | Result | Criteria ticked, spend versus estimate versus budget. | PNG |
-| 6 | Proof chart | Eval results from section 5.3. Built from the real results file, never drawn by hand. | PNG |
+| 1 | Hero | One line promise, and the three parts: agree, work inside the budget, verified. | PNG and GIF |
+| 2 | Install in 3 steps | Add marketplace, install, run setup, with the three setup questions. | PNG and GIF |
+| 3 | Approval card | Criteria, budget and dollar price, as in 7.3. | PNG and GIF |
+| 4 | A run | Rounds, a failed check, the approach switch, running cost against the budget bar. | PNG and GIF |
+| 5 | Result | Criteria ticked, spend versus estimate versus budget. | PNG and GIF |
+| 6 | Proof chart | Eval results from section 5.3. Built from the real results file, never drawn by hand. | PNG and GIF |
 
-- Images 1 to 5 are designed explainers built by the existing visuals scripts. One real recorded run is added as `run-recorded.gif` to show the skill is real.
+- Images 1 to 5 are built by the existing visuals scripts and do not wait for the skill.
+- One real recorded run of the skill is added as `run-recorded.gif` once the skill works (after WP1 to WP3). It is a real session, not a redraw. If it would pass 10 MB it is trimmed or split, never faked.
 - Image 6 cannot be made until the eval has run. Until then the slot holds the flow overview.
 - Every dollar figure in images 3 to 5 carries the label "example".
-- Checks: `npm run check:visuals` plus a size check under 10 MB each.
+- Checks: `npm run check:visuals`, plus a test that every export is PNG or GIF, that no SVG is in the upload set, that the gallery set is at most 6, and that each file is under 10 MB.
 
 ---
 
@@ -362,13 +364,13 @@ Each package owns its files, so agents can work in parallel without touching the
 | WP3 | GitHub plugin packaging: `plugin.json`, marketplace entry, metadata test update, onboarding. | `plugins/done-deal/.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `tests/validate-plugin-metadata.test.ts`, `package.json` | WP1, WP2 | 5 |
 | WP4 | Agensi package and listing copy, plus the no-network test for the ZIP. | `scripts/package-done-deal.mjs`, `docs/done-deal/agensi-listing.md`, `tests/done-deal/agensi-package.test.ts` | WP1, WP2 | 4 |
 | WP5 | Eval: 12 tasks with hidden criteria, runner, grader, baseline run, skill run, report. | `evals/done-deal/**`, `docs/done-deal/eval-report.md` | WP1 to WP3 | 16, plus run cost |
-| WP6 | Visuals 1 to 5 and the recorded run. Visual 6 after WP5. | `docs/skill-visuals/done-deal/**`, `assets/visuals/done-deal/**`, `docs/skill-visuals/skills.json` | WP0 for copy, WP5 for the chart | 12 |
+| WP6 | Visuals per D11, in three parts. 6a: designed animated explainers 1 to 5 as PNG and GIF, with the Agensi format test (PNG or GIF, at most 6, under 10 MB each, no SVG). 6b: one real recorded run, once the skill works. 6c: the proof chart from the eval results. | `docs/skill-visuals/done-deal/**`, `assets/visuals/done-deal/**`, `docs/skill-visuals/skills.json`, `tests/done-deal/visuals-format.test.ts` | 6a: WP0 for copy. 6b: WP1 to WP3. 6c: WP5. | 14 (6a 9, 6b 3, 6c 2) |
 | WP7 | Docs and rules: user README, privacy note, repo README section, rule wording change (A11), price table age job. | `docs/done-deal/README.md`, `docs/done-deal/privacy.md`, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.github/workflows/price-table-age.yml` | none | 4 |
 | WP8 | Counter endpoint and site number. Separate repo, separate PR. Only the contract in 7.2 is owned here. | none in this repo | A12 | 5, outside this plan |
 
-Total in this repo: about 66 hours of agent and review work, plus the eval run cost. Two files are shared and are edited by one package only: `package.json` (WP3) and `skills.json` (WP6). Other packages send their lines to that owner.
+Total in this repo: about 68 hours of agent and review work, plus the eval run cost. Two files are shared and are edited by one package only: `package.json` (WP3) and `skills.json` (WP6). Other packages send their lines to that owner.
 
-Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with WP2, WP3, WP4, WP5 harness, WP5 results, WP6 visuals.
+Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with WP2, WP3, WP4, WP6a explainers, WP5 harness, WP5 results, WP6b recorded run with WP6c proof chart.
 
 ---
 
@@ -411,7 +413,7 @@ Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with W
 | Id | Open point | Recommendation | Maps to |
 | --- | --- | --- | --- |
 | P1 | Proof and eval design | 12 tasks x 3 runs, two arms, the metrics in 5.2 and the thresholds in 5.4. | A2, A3, A14 |
-| P2 | Visuals | 6 images as in section 8, PNG and GIF, designed explainers plus one recorded run. | A4 |
+| P2 | Visuals | Settled as D11. No longer open. | D11 |
 | P3 | Skill name | `done-deal`. | A1 |
 | P4 | Codex facts still unverified | Close them in WP0 before any skill text is written. Listed below. | A5, A6 |
 | P5 | Keeping the price table current | Dated JSON in the repo, monthly age check, date shown on every price. | A7 |
