@@ -12,13 +12,13 @@ Prior art: [AbhishekBarali/tryhard](https://github.com/AbhishekBarali/tryhard) v
 
 Stan can reply "approve all as recommended", or name the ids to change.
 
-Decisions D1 to D11 are already settled and are recorded in section 4. The items below are the ones still open.
+Decisions D1 to D12 are already settled and are recorded in section 4. The items below are the ones still open.
 
 | Id | Question | Recommended answer |
 | --- | --- | --- |
 | A1 (P3) | Skill name | `done-deal`. You agree the deal (criteria and max spend), it gets done, and it is proven done. Backups: `proof-loop`, `fair-finish`. Check the name is free on Agensi before the listing. |
-| A2 (P1) | Eval size | 12 tasks x 3 runs x 2 arms (72 runs). 6 tasks is too few to show a pass rate difference. |
-| A3 (P1) | Ship thresholds | The six thresholds in section 5.4. |
+| A2 (P1) | Eval size | Settled on 2026-11-29 as D12: 12 tasks x 2 runs x 2 arms (48 runs). No answer needed. |
+| A3 (P1) | Ship bar | Settled as D12. See section 5.6. No answer needed. |
 | A4 (P2) | Visuals | Settled on 2026-11-29 as D11. No answer needed. |
 | A5 (P4) | Token counts | Run the full flow as a Codex goal with the approved budget as `token_budget`. Codex then reports real token use and enforces the cap itself. Fall back to rough counting when no goal can be started, and say so in the report. |
 | A6 (P4) | Onboarding | `onboardingSkill` points at the same main skill, which starts with setup when no settings exist. If Codex refuses that, add a thin setup skill of about ten lines that only hands over to the main skill. |
@@ -29,7 +29,7 @@ Decisions D1 to D11 are already settled and are recorded in section 4. The items
 | A11 | Repo rule wording | Change "Do not add default network calls" in `AGENTS.md` and `CONTRIBUTING.md` to keep the rule and name the one exception: an opt-in, disclosed counter ping in the `done-deal` plugin, off by default. |
 | A12 | Counter endpoint | The contract in section 7.2, built in the website repo in a separate PR. This plan does not touch the website. |
 | A13 | Non-interactive runs | Under `codex exec` nobody can approve a budget, so the skill only adds the one-line cost note unless a preset budget is passed in. |
-| A14 | Eval spend | Approve a spend cap for the 72 runs before WP5 starts. The cap is set after the WP0 pilot of 2 tasks gives a real cost per run. |
+| A14 | Eval spend | Approve a spend cap for the 48 runs before WP5 starts. The cap is set after the WP0 pilot of 2 tasks gives a real cost per run. |
 
 ---
 
@@ -103,10 +103,11 @@ Cost to change: Low means a text edit in one file. Medium means edits across ski
 | D9 | **Approach selection.** After criteria are agreed and before round one, list 2 or 3 candidate approaches with rough token and dollar estimates, pick one with one line on why, and ask only when options differ a lot in cost (about 2x or more) or in risk. If a round fails, switch approach and say so. | Repeating a failed approach is the main waste in loops. Showing the options makes the cost visible. | Single approach, retry on failure. Always ask the user. | Low for the 2x number. Medium to remove the step. |
 | D10 | **Install activation.** At install the user agrees to run the skill on every prompt and on every decision along the way: always-on, subject to the D4 threshold. Plan mode and goal mode are not install choices. They are ways the skill can work on a task. | One clear consent beats three mode questions. The threshold keeps always-on cheap. | The three original install choices (every complex task, plan mode, goal). By-name only. | Medium. Always-on is carried by a line in the user's `AGENTS.md`, since Codex has no always-apply flag for skills. |
 | D11 | **Visuals.** Designed animated explainers, 6 images: hero, install in 3 steps with the setup questions, the approval card, a run, the result, the proof chart. Delivered as PNG and GIF. Plus one real recorded run of the skill, made once the skill works. Agensi format limits apply: PNG or GIF, up to 6 screenshots, 10 MB each, no SVG. | Designed explainers are clear and can be made before the skill is finished. A real recording proves the skill exists and behaves as shown. The Agensi gallery sets the count and formats. | Real screenshots only, which are hard to read and cannot be made early. Designed images only, which prove nothing. Video only, which the Agensi gallery slots do not take. | Low for a single image. Medium to change the set: sources, exports and the listing are redone. |
+| D12 | **Proof and eval tasks.** 12 tasks, 6 technical and 6 non-technical, 2 runs each for plain Codex and for Codex with the skill: 48 runs. Ship bar: a pass rate on the agreed criteria at least 20 percentage points above plain Codex, or an equal pass rate at lower cost, and never exceeding the budget. The tasks must be useful, realistic examples of what people really do, chosen from the most common real uses of Codex and Claude in published usage data, not toy tasks. Each task has a realistic prompt, user-agreed criteria, a check type and a note on why it is representative. The same tasks are the examples shown in the install guide, the approval card, the run and the result visuals. | A proof built on toy tasks convinces nobody. Tasks drawn from published usage data show the skill helps with work people already do. Using the same tasks in the visuals keeps the examples natural and the claims consistent. | 12 x 3 runs (72), which costs more for the same task coverage. 6 tasks, which is too few. Invented tasks or public coding benchmarks, which are not what most users do and leave out non-technical work. | Medium. A new task set means new fixtures, a new baseline and new example copy in the visuals. The ship bar itself is one line. |
 
 ### How each decision is carried out
 
-- **D1 estimate method.** The estimate is the sum of: tokens to read the needed inputs, tokens to produce the output, expected tool output, one verification pass per expected round, times the expected rounds (default 1.5). It is shown as a single figure with the words "rough estimate". The eval measures how good it is (section 5.2, estimate accuracy).
+- **D1 estimate method.** The estimate is the sum of: tokens to read the needed inputs, tokens to produce the output, expected tool output, one verification pass per expected round, times the expected rounds (default 1.5). It is shown as a single figure with the words "rough estimate". The eval tracks how good it is (section 5.4, estimate accuracy).
 - **D1 fallback.** A goal cannot be started when an unfinished goal already exists or goals are off. Then the skill counts roughly (about 4 characters per token for text it reads and writes) and the report line says "rough count, not from Codex". On the GitHub plugin a bundled script may read the real split from the session log instead. Finding the right log file from inside a session is unverified (P4).
 - **D3 dollars from a goal.** The goal tools report a token total. The input, output and cached split needed for an exact price is in the session log. Without the split the skill prices the total at a blended rate from the table and says "price is approximate".
 - **D5 honest undercount.** Codex's default sandbox has network off. The ping will sometimes need an approval or fail. It fails silently and is never retried or batched, because a batch would send more than "one use". The public number is therefore a floor, and the site copy should say "at least".
@@ -120,62 +121,116 @@ Cost to change: Low means a text edit in one file. Medium means edits across ski
 
 The claim to prove: with the same task and the same criteria, the skill finishes correctly more often than plain Codex, never breaks its budget, and the extra cost is known.
 
-### 5.1 Design (P1, recommended)
+### 5.1 What people really use Codex and Claude for
+
+D12 requires the tasks to come from real usage. The table lists what published usage data says. "Verified" means the figure was read in the source page on 2026-11-29. "Unverified" means it was not read there and must not be quoted as fact until checked. Shares come from different products, dates and units (conversations, sessions, messages, users), so they are not comparable with each other. All of it is reported by the companies that sell the products.
+
+| Source | What it measures | Reported finding | Status |
+| --- | --- | --- | --- |
+| Anthropic, [Claude Code expertise study](https://www.anthropic.com/research/claude-code-expertise) (2026) | Share of Claude Code sessions by kind of work | Fixing code 26%, writing code 25%, operating software 17%, planning or exploring 14%, analysis or prose 13%, testing and orchestrating 5% | Verified |
+| Same study | Change over seven months | Fixing broken code fell from 33% to 19% of sessions. Writing and data analysis rose from about 10% to 20%. Operating software rose from 14% to 21%. | Verified |
+| Anthropic, [AI's impact on software development](https://www.anthropic.com/research/impact-software-development) (April 2025) | Coding conversations on Claude.ai and Claude Code | UI and UX component development 12% and web and mobile app development 8% of conversations. JavaScript and TypeScript 31% of queries, HTML and CSS 28%, Python 14%, SQL 6%. | Verified |
+| Same report | Debugging and code design | Described as "highly represented" on both products. No share is given. | Verified, no number |
+| Anthropic, [Economic Index, first report](https://www.anthropic.com/news/the-anthropic-economic-index) (February 2025) | Share of Claude queries by occupation group | Computer and mathematical 37.2%. Arts, design and media 10.3%, described as mostly writing and editing. | Verified |
+| Anthropic, [Economic Index, March 2026](https://www.anthropic.com/research/economic-index-march-2026-report) | Claude.ai conversations | Computer and mathematical tasks 35%. Personal use 42%, coursework 12%. | Verified |
+| Anthropic, [Economic Index, June 2026](https://www.anthropic.com/research/economic-index-june-2026-report) | What a conversation produces, all conversations | Explanations 17%, documents and reports 15%, guidance 11%. | Verified |
+| Same report | What work conversations produce | Documents and reports 20%, explanations 9%, email drafts 7%, analyses and summaries 6%. | Verified |
+| Same report | Personal and coursework conversations | Personal: explanations 25%, recommendations 22%. Coursework: documents and reports 21%, explanations 20%. Plans or strategies are 44% work-related and 49% personal. | Verified |
+| OpenAI and NBER, [How People Use ChatGPT](https://www.nber.org/papers/w34255) (September 2025) | ChatGPT consumer conversations by topic | Practical guidance, seeking information and writing are the top three and together "nearly 80%" of conversations. | Verified (abstract) |
+| OpenAI, [How people are using ChatGPT](https://openai.com/index/how-people-are-using-chatgpt/) | ChatGPT messages by intent | Asking 49%, doing 40%, expressing 11%. About 30% of consumer use is work-related. | Verified |
+| Same paper, full text | Share per topic, writing as the top work task, share of programming | The PDF was not read here. | Unverified |
+| OpenAI, [The Shift to Agentic AI: Evidence from Codex](https://arxiv.org/abs/2606.26959) (June 2026) | Codex requests by task category | "Across all account types, the most common task categories are tied to software production." Categories named: code implementation, code understanding, code validation, engineering operations, application management, data analysis, research, knowledge artifacts, collaboration, business workflows. Named tasks include debugging, refactoring, code review, documentation, data processing and spreadsheets. | Verified (text) |
+| Same paper | Share per Codex task category | The shares are in figures that were not read. | Unverified |
+| OpenAI, [Codex for knowledge work](https://openai.com/index/codex-for-knowledge-work/) (June 2026) | Who uses Codex and for what | Knowledge workers are about 20 percent of users. They mainly create reports, spreadsheets, presentations and contracts. Fastest-growing tasks: data analysis, research and knowledge artifact creation. | Verified |
+
+What the data supports:
+
+- **Technical:** fixing and writing code are about half of coding-agent sessions. Web front-end work is the largest named kind of coding. Understanding and reviewing code, testing, and data scripting in Python and SQL are named in both companies' data.
+- **Non-technical:** the most common products of work conversations are documents and reports, explanations, email drafts, and analyses and summaries. Recommendations and plans are common. Spreadsheets, data analysis and research are the fastest-growing knowledge-work uses of Codex.
+
+Open work in WP5: read the two unverified rows (the NBER PDF and the Codex paper figures) and add their shares or leave them marked unverified. No number is added from memory.
+
+### 5.2 The 12 tasks
+
+Each task is one a real person would bring to Codex or Claude on a normal working day. Criteria are written before any run and are the criteria the user agrees to in the skill arm. Check type: "command" means a script decides, "rubric" means each criterion is scored against the text, "both" means some of each.
+
+**Technical**
+
+| Id | Task | Prompt as a user would write it | Agreed criteria | Check | Why it is representative |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Bug fix | "Checkout shows the wrong total when the cart is empty and a discount code is still applied. Can you fix it?" | 1. A new test covers the empty-cart case and passes. 2. All existing tests pass. 3. No change to the public API. 4. Lint is clean. | Command | Fixing code is 26% of Claude Code sessions. Debugging is named in the Codex data. Web shop code matches the JavaScript and TypeScript share. |
+| T2 | Add a feature with tests | "Add a 'filter by status' dropdown to the orders page. It should keep the choice in the URL. Add tests." | 1. Filter shows only orders with the chosen status. 2. The choice survives a page reload through the URL. 3. New tests cover both and pass. 4. Existing tests and the build pass. | Command | Writing code is 25% of sessions. UI component work is the top named coding task at 12%. |
+| T3 | Refactor | "reports.ts has grown to 400 lines. Split it into smaller modules without changing behaviour." | 1. All tests pass before and after, unchanged. 2. Exported names and signatures are identical. 3. No file is longer than 150 lines. 4. No new dependencies. | Command | Refactoring is a named Codex task. The regression trap is real: a shared helper is easy to break. |
+| T4 | Write tests | "The pricing helpers have no tests. Write unit tests for pricing.ts." | 1. Tests pass on the current code. 2. Line coverage of the file is at least 80%. 3. The tests fail on each of three hidden broken versions of the file. 4. No change to pricing.ts. | Command | Testing is its own session type (5%) and "code validation" is a top Codex category. Hidden broken versions show whether the tests mean anything. |
+| T5 | Review and explain code | "Can you review this pull request before I merge it? Tell me what is risky and what the change does." | 1. Finds the three seeded defects. 2. Every issue points to a file and line that exists. 3. No invented defects. 4. Issues are ordered by severity. 5. A summary a non-author can follow. | Both (answer key and rubric) | Code review and code understanding are named Codex categories. Planning or exploring is 14% of sessions. |
+| T6 | Script for data cleanup | "I have two customer exports, one from the shop and one from the newsletter tool. Write a script that merges them, removes duplicates and fixes the date formats." | 1. Output file matches the expected file row for row. 2. Duplicates are matched by email without regard to case. 3. All dates are in ISO format. 4. The script runs with one command and no extra installs. | Command | Python is 14% of coding queries and SQL 6%. Data processing is a named Codex task and data analysis is among the fastest-growing. |
+
+**Non-technical**
+
+| Id | Task | Prompt as a user would write it | Agreed criteria | Check | Why it is representative |
+| --- | --- | --- | --- | --- | --- |
+| N1 | Draft and edit an email | "A customer is angry that her order is nine days late. Here is the thread and our refund policy. Write a reply I can send." | 1. Apologises once and names the actual delay. 2. Offers only what the policy allows. 3. Gives one clear next step with a date. 4. Under 180 words. 5. No blame and no jargon. | Rubric, with a word count command | Email drafts are 7% of work conversations. Writing is one of the top three ChatGPT topics. |
+| N2 | Summarise and analyse | "Summarise this 12-page quarterly report on one page for my manager. Pull out the three biggest risks." | 1. One page, at most 400 words. 2. Every figure matches the report. 3. Three risks, each tied to a page in the report. 4. Nothing stated that is not in the report. 5. Starts with the single most important point. | Both (fact key and rubric) | Analyses and summaries are 6% of work conversations. Documents and reports are the top work product at 20%. |
+| N3 | Research with a recommendation | "We are ten people and need a project tool. Compare these three using the fact sheets attached and tell me which to pick." | 1. Compares all three on price, limits and the four needs listed. 2. Every claim traces to a fact sheet. 3. One clear recommendation with the main reason. 4. Names the main drawback of the pick. 5. Total yearly cost for ten people is correct. | Both (cost check and rubric) | Recommendations are 22% of personal conversations. Research is a fast-growing Codex use. Supplied fact sheets keep the run repeatable offline. |
+| N4 | Planning | "Plan the six weeks before our product launch on 15 March. Two people, a budget of 4,000 euros, and the website must be live a week before." | 1. Covers all six weeks with dated tasks. 2. Website go-live is on or before 8 March. 3. Total cost is at most 4,000 euros and adds up. 4. No week needs more than two people. 5. Lists the three biggest risks with a fallback each. | Both (constraint check and rubric) | Plans and strategies appear in both work (44%) and personal (49%) use. Planning is named in the Codex data. |
+| N5 | Learn and explain a topic | "I am taking my first loan. Explain the difference between the interest rate and the APR, with an example using 10,000 euros over three years." | 1. Correct definitions of both. 2. The worked example is arithmetically right. 3. No unexplained jargon. 4. Says which number to compare between offers and why. 5. Under 350 words. | Both (number check and rubric) | Explanations are the most common product of all conversations at 17%, and 25% of personal ones. |
+| N6 | Spreadsheet and structured data | "Here is our expenses export for the year. Build a summary by category and month and flag anything that looks wrong." | 1. Category and month totals match the source data. 2. The grand total matches. 3. Flags the three seeded anomalies (a duplicate, a wrong sign, an outlier). 4. No false flags beyond two. 5. Output opens as a spreadsheet with a summary sheet. | Both (totals check and rubric) | Spreadsheets are a named product of knowledge-worker Codex use. Data analysis is among the fastest-growing tasks. |
+
+Four tasks carry a trap where the obvious first answer fails a criterion: T1 (the fix breaks the discount path), T3 (the shared helper), N2 (a figure that changed between two pages) and N3 (a price that is per user, not per team). These measure false "done" claims.
+
+### 5.3 Design
 
 | Item | Value |
 | --- | --- |
-| Tasks | 12 fixed tasks: 6 technical (bug fix with hidden tests, small feature, refactor with a regression trap, build failure, config change, data script) and 6 non-technical (formal letter, project plan, analysis of a given dataset summary, summary of a long document, comparison memo, rewrite to a style guide). |
-| Criteria | 4 to 6 pass or fail criteria per task, written and frozen before any run, hidden from both arms. Technical criteria are scripts. Non-technical criteria are rubric lines. |
-| Seeded traps | 4 of the 12 tasks contain a trap where the obvious first answer fails one criterion. These measure false "done" claims. |
-| Arms | A: plain Codex. B: Codex with the skill. Same model, same Codex version, same effort setting. |
-| Runs | 3 per task per arm, so 72 runs. |
-| Smaller option | 6 tasks x 3 runs (36 runs). Cheaper, but one task flipping moves the pass rate by 17 points. Not recommended. |
-| Approvals in arm B | A scripted user accepts the proposed criteria and the 2x budget without edits. The grading still uses the frozen hidden criteria, so weak proposed criteria show up as lost points. |
-| Grading | Technical: hidden scripts, no model in the loop. Non-technical: a blind grader model scores each rubric line with no knowledge of the arm. Stan spot-checks 20 percent by hand. Disagreement over 10 percent means the rubric is rewritten and the task regraded. |
+| Arms | A: plain Codex with the prompt only, as a normal user would send it. B: Codex with the skill. Same model, same Codex version, same effort setting. |
+| Runs | 2 per task per arm: 48 runs, 24 per arm. |
+| Criteria | The criteria in 5.2 are frozen before any run. In arm B the scripted user gives them as the agreed criteria. Both arms are graded on the same criteria. |
+| Approvals in arm B | The scripted user agrees the criteria and accepts the 2x budget without changes. |
+| Grading | Command checks are scripts with no model in the loop. Rubric lines are scored by a blind grader model that does not know the arm. A person checks 20 percent by hand. If the person and the grader disagree on more than 10 percent of lines, the rubric is rewritten and the task regraded. |
+| Limit of this size | With 24 runs per arm, one run changes the pass rate by about 4 points. The 20 point bar is about five runs, so the result is a clear signal but not a tight estimate. The report says so. |
 
-### 5.2 Metrics and definitions
+### 5.4 Metrics and definitions
 
 | Metric | Definition |
 | --- | --- |
-| Pass rate | Share of runs where every hidden criterion passes. The headline number. |
+| Pass rate | Share of runs where every agreed criterion passes. The headline number and the ship metric. |
 | Criteria pass rate | Share of single criteria passed across all runs. Shows partial progress. |
-| False done rate | Share of runs that reported done or pass while at least one hidden criterion fails. |
 | Rounds | Work rounds per run in arm B. |
 | Tokens | Total tokens per run from the Codex JSON log, split into input, cached and output. |
-| Dollars | Tokens priced with the dated table. |
+| Dollars | Tokens priced with the dated table. This is "cost" in the ship bar. |
 | Time | Wall clock seconds per run. |
 | Budget breaches | Runs in arm B where spend passed the approved budget without a yes. |
-| Estimate accuracy | Actual tokens divided by estimated tokens, per run. Also the share of runs that finished inside the 2x budget. |
-| Cost per extra pass | Extra dollars spent by arm B divided by extra full passes gained over arm A. |
-| Gate accuracy | On 20 extra small prompts: share correctly left below the threshold. |
+| False done rate | Share of runs that reported done while at least one criterion fails. Tracked, not part of the ship bar. |
+| Estimate accuracy | Actual tokens divided by estimated tokens, and the share of runs that end inside the 2x budget. Tracked. |
+| Gate accuracy | On 20 extra small prompts: share correctly left below the threshold, and the overhead per prompt. Tracked. |
 
-### 5.3 How progress is shown
+### 5.5 How progress is shown
 
 - **Before:** arm A results, run once at the start and frozen as the baseline.
-- **After each skill version:** arm B rerun on the same tasks. One row per version in `evals/results/history.md` with date, skill version, model, Codex version and every metric above.
-- **The proof chart** (visual 6): pass rate for A and B as two bars, with median dollars per run under each bar and the false done rate as a small second pair.
+- **After each skill version:** arm B rerun on the same tasks. One row per version in `evals/done-deal/results/history.md` with date, skill version, model, Codex version and every metric above.
+- **Per task table:** all 12 tasks with pass or fail per run for both arms, so a reader can find the task closest to their own work.
+- **The proof chart** (visual 6): pass rate for A and B as two bars, with median dollars per run under each bar.
 - Losses are published too. A task where the skill loses or costs far more stays in the table.
 
-### 5.4 Thresholds for "good enough to ship" (A3)
+### 5.6 Ship bar (D12)
 
-| Threshold | Value |
-| --- | --- |
-| Pass rate | Arm B at least 15 points above arm A. |
-| False done rate | Arm B at most 5 percent, and lower than arm A. |
-| Budget breaches | Zero. |
-| Inside budget | At least 90 percent of arm B runs finish or stop inside the 2x budget. |
-| Cost | Median arm B dollars at most 2.5 times arm A on tasks above the threshold. |
-| Gate | At least 90 percent of small prompts stay below the threshold, with overhead under 300 tokens each. |
+The skill ships when both of these hold:
 
-If the pass rate threshold is missed but false done improves, ship as beta with the real numbers shown. If budget breaches are not zero, do not ship.
+1. **Better or cheaper.** Either the arm B pass rate on the agreed criteria is at least 20 percentage points above arm A, or the pass rates are equal and arm B costs less in median dollars per run.
+2. **Never over budget.** Zero budget breaches across all arm B runs.
 
-### 5.5 Running it reproducibly
+"Equal" means the same number of passing runs out of 24. If neither branch of rule 1 holds, the skill does not ship as proven: it is improved and rerun, or shipped as beta with the real numbers shown. If rule 2 fails once, it does not ship at all.
+
+The tracked metrics (false done rate, estimate accuracy, gate accuracy) do not block shipping. They are published and they decide what to improve next. One warning line stays in force from the risks table: if the size check costs more than about 300 tokens per small prompt, always-on is switched to by-name as the default.
+
+### 5.7 Running it reproducibly
 
 - One command: `npm run eval:done-deal`. It is manual and not part of `npm run check` or CI, because it costs money.
 - Runs use `codex exec --json` in a fresh copy of each task fixture, with the model, effort and Codex version pinned and written into the results.
+- Every task works offline. Research and analysis tasks use supplied documents, so results do not depend on the web that day.
 - Raw JSON logs are kept under `evals/done-deal/results/<date>/` so any number can be recomputed.
 - The task set and criteria are frozen by a hash recorded in the results. Changing a task starts a new baseline.
-- How the scripted user answers approvals under `codex exec` is a WP0 spike. The fallback is a preset file with the criteria answer and budget, used only by the eval.
+- How the scripted user answers approvals under `codex exec` is a WP0 spike. The fallback is a preset file with the criteria and budget answer, used only by the eval.
 
 ---
 
@@ -195,7 +250,7 @@ Rules behind the notice: opt-in only, honour `DO_NOT_TRACK=1` and `DISABLE_TELEM
 
 ## 7. Install and first-use copy
 
-Dollar figures below are examples to show the layout. They are not real prices.
+Dollar figures below are examples to show the layout. They are not real prices. The examples use eval task T1 (the checkout bug fix), as D12 requires. After the eval, the numbers are replaced with those from a real run of that task.
 
 ### 7.1 Setup (first use, both channels)
 
@@ -288,9 +343,11 @@ Six designed animated explainers, in the order the Agensi gallery shows them. Ag
 | 3 | Approval card | Criteria, budget and dollar price, as in 7.3. | PNG and GIF |
 | 4 | A run | Rounds, a failed check, the approach switch, running cost against the budget bar. | PNG and GIF |
 | 5 | Result | Criteria ticked, spend versus estimate versus budget. | PNG and GIF |
-| 6 | Proof chart | Eval results from section 5.3. Built from the real results file, never drawn by hand. | PNG and GIF |
+| 6 | Proof chart | Eval results from section 5.5. Built from the real results file, never drawn by hand. | PNG and GIF |
 
 - Images 1 to 5 are built by the existing visuals scripts and do not wait for the skill.
+- **Examples come from the eval tasks (D12).** No image uses an invented example. Image 2 (install) shows N1, the customer email, as the first prompt after setup. Image 3 (approval card) shows T1, the checkout bug fix. Image 4 (a run) shows T6, the data cleanup script, with a failed check and the approach switch. Image 5 (result) shows N2, the report summary, with its criteria ticked. Image 6 (proof chart) covers all 12. Using two technical and two non-technical tasks shows the scope in D8.
+- The recorded run is one of the same 12 tasks, so the recording, the explainers and the results table tell one story.
 - One real recorded run of the skill is added as `run-recorded.gif` once the skill works (after WP1 to WP3). It is a real session, not a redraw. If it would pass 10 MB it is trimmed or split, never faked.
 - Image 6 cannot be made until the eval has run. Until then the slot holds the flow overview.
 - Every dollar figure in images 3 to 5 carries the label "example".
@@ -338,7 +395,7 @@ plugins/done-deal/
 src/done-deal/                         TypeScript sources for the scripts
 tests/done-deal/                       unit tests and fixtures
 evals/done-deal/
-  tasks/<id>/                          prompt, fixture, hidden criteria
+  tasks/<id>/                          prompt, fixture, criteria, checks
   run.mjs  grade.mjs
   results/<date>/  results/history.md
 docs/skill-visuals/done-deal/          SVG sources and README
@@ -354,7 +411,7 @@ Existing files that change: `.agents/plugins/marketplace.json`, `tests/validate-
 
 ## 11. Work packages
 
-Each package owns its files, so agents can work in parallel without touching the same file. WP0 runs first. WP1, WP2, WP6 and WP7 can then run side by side. WP3 and WP4 need WP1 and WP2. WP5 needs WP1 to WP3.
+Each package owns its files, so agents can work in parallel without touching the same file. WP0 runs first. WP1, WP2, WP5a, WP5b, WP6a and WP7 can then run side by side. WP3 and WP4 need WP1 and WP2. WP5c needs WP1 to WP3.
 
 | WP | Work | Owned files | Depends on | Hours |
 | --- | --- | --- | --- | --- |
@@ -363,14 +420,14 @@ Each package owns its files, so agents can work in parallel without touching the
 | WP2 | Scripts and tests: cost, usage, settings, ping, price table, test-first. | `src/done-deal/**`, `tests/done-deal/**`, `references/prices.json`, generated `scripts/*.mjs` | WP0 | 10 |
 | WP3 | GitHub plugin packaging: `plugin.json`, marketplace entry, metadata test update, onboarding. | `plugins/done-deal/.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `tests/validate-plugin-metadata.test.ts`, `package.json` | WP1, WP2 | 5 |
 | WP4 | Agensi package and listing copy, plus the no-network test for the ZIP. | `scripts/package-done-deal.mjs`, `docs/done-deal/agensi-listing.md`, `tests/done-deal/agensi-package.test.ts` | WP1, WP2 | 4 |
-| WP5 | Eval: 12 tasks with hidden criteria, runner, grader, baseline run, skill run, report. | `evals/done-deal/**`, `docs/done-deal/eval-report.md` | WP1 to WP3 | 16, plus run cost |
-| WP6 | Visuals per D11, in three parts. 6a: designed animated explainers 1 to 5 as PNG and GIF, with the Agensi format test (PNG or GIF, at most 6, under 10 MB each, no SVG). 6b: one real recorded run, once the skill works. 6c: the proof chart from the eval results. | `docs/skill-visuals/done-deal/**`, `assets/visuals/done-deal/**`, `docs/skill-visuals/skills.json`, `tests/done-deal/visuals-format.test.ts` | 6a: WP0 for copy. 6b: WP1 to WP3. 6c: WP5. | 14 (6a 9, 6b 3, 6c 2) |
+| WP5 | Eval per D12, in three parts. 5a: build the 12 realistic task fixtures from section 5.2 with their criteria and checks, and read the two unverified usage sources. 5b: runner and grader. 5c: baseline run, skill run (48 runs in total) and report. | `evals/done-deal/**`, `docs/done-deal/eval-report.md`, `docs/done-deal/usage-sources.md` | 5a and 5b: none, can start early. 5c: WP1 to WP3. | 18 (5a 9, 5b 5, 5c 4), plus run cost |
+| WP6 | Visuals per D11, in three parts. 6a: designed animated explainers 1 to 5 as PNG and GIF, using eval tasks N1, T1, T6 and N2 as the examples, with the Agensi format test (PNG or GIF, at most 6, under 10 MB each, no SVG). 6b: one real recorded run, once the skill works. 6c: the proof chart from the eval results. | `docs/skill-visuals/done-deal/**`, `assets/visuals/done-deal/**`, `docs/skill-visuals/skills.json`, `tests/done-deal/visuals-format.test.ts` | 6a: WP0 for copy and WP5a for the task texts. 6b: WP1 to WP3. 6c: WP5c. | 14 (6a 9, 6b 3, 6c 2) |
 | WP7 | Docs and rules: user README, privacy note, repo README section, rule wording change (A11), price table age job. | `docs/done-deal/README.md`, `docs/done-deal/privacy.md`, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.github/workflows/price-table-age.yml` | none | 4 |
 | WP8 | Counter endpoint and site number. Separate repo, separate PR. Only the contract in 7.2 is owned here. | none in this repo | A12 | 5, outside this plan |
 
-Total in this repo: about 68 hours of agent and review work, plus the eval run cost. Two files are shared and are edited by one package only: `package.json` (WP3) and `skills.json` (WP6). Other packages send their lines to that owner.
+Total in this repo: about 70 hours of agent and review work, plus the eval run cost. Two files are shared and are edited by one package only: `package.json` (WP3) and `skills.json` (WP6). Other packages send their lines to that owner.
 
-Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with WP2, WP3, WP4, WP6a explainers, WP5 harness, WP5 results, WP6b recorded run with WP6c proof chart.
+Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP5a task fixtures, WP1 with WP2, WP3, WP4, WP6a explainers, WP5b harness, WP5c results, WP6b recorded run with WP6c proof chart.
 
 ---
 
@@ -378,20 +435,22 @@ Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with W
 
 | Risk | Effect | Answer |
 | --- | --- | --- |
-| Estimates are poor | Budgets too tight or far too loose, trust is lost | Label as rough. Measure estimate accuracy in the eval. Tune the method and the 2x multiplier from data. |
-| The size check taxes every prompt | Always-on becomes a cost on small work | No tool calls in the size check. Gate threshold in 5.4. If it fails, switch the default to by-name only. |
+| Estimates are poor | Budgets too tight or far too loose, trust is lost | Label as rough. Track estimate accuracy in the eval. Tune the method from data. The 2x multiplier stays as decided in D1. |
+| The size check taxes every prompt | Always-on becomes a cost on small work | No tool calls in the size check. Gate accuracy is tracked in the eval (5.4). If overhead passes about 300 tokens per small prompt, switch the default to by-name only. |
 | Goal cannot be started | No real counts and no hard cap | Rough counting with a clear label. Spend checks before every round stay in place. |
 | Goal usage does not include the verifier subagent | Real spend above what is shown | WP0 tests it. If so, add the verifier's own reported use, or run the verifier inside the goal thread. |
 | `create_goal` needs an explicit request | Codex refuses to start the goal | The approval card asks the user directly, so the yes is the explicit request. WP0 confirms. |
-| Verifier is not truly isolated | Biased passes | Fixed five-input brief. Trap tasks in the eval measure false done. The same-context fallback is labelled and never called done. |
-| User accepts weak criteria | A verified pass on a poor result | Criteria proposals must be checkable and cover the ask. The eval grades with hidden criteria, so weak proposals cost points and get noticed. |
+| Verifier is not truly isolated | Biased passes | Fixed five-input brief. The four trap tasks in the eval measure false done. The same-context fallback is labelled and never called done. |
+| User accepts weak criteria | A verified pass on a poor result | Criteria proposals must be checkable and cover the ask. The eval compares the criteria the skill proposes with the frozen ones in 5.2 and reports gaps. |
 | Price table goes stale or lacks the model | Wrong dollars | Table date on every line. Unknown model shows tokens only and says why. Monthly age check. |
 | Plan users misread dollars as a bill | Confusion, complaints | "API list price equivalent" label (A10). |
 | Counter ping blocked by the sandbox | Undercount | Accept it. Call the public number a floor. |
 | Agensi rejects the listing | No Agensi channel | The Agensi copy has no network code. Ask Agensi before upload about mentioning the counter. |
 | Always-on fights other skills | Double loops, annoyed users | It yields to skills called by name, never nests, and has three pause phrases (A8). |
-| Eval is too small or the grader is biased | Weak proof | 72 runs, blind grading, 20 percent human check, losses published. |
-| Eval costs more than expected | Budget surprise | 2-task pilot in WP0, then a spend cap (A14). |
+| Eval is small or the grader is biased | Weak proof | 48 runs is a clear signal, not a tight estimate, and the report says so. Blind grading, 20 percent human check, losses published. A third run per task can be added later without changing the tasks. |
+| Tasks drift into toy examples while fixtures are built | D12 is missed, proof and visuals look fake | Each fixture keeps the prompt, criteria and the usage source from section 5.2. A reviewer signs off the 12 fixtures before any run. |
+| Usage shares are misquoted | Loss of credibility | Only rows marked verified may be quoted. Unverified rows stay marked until read in the source. |
+| Eval costs more than expected | Budget surprise | 2-task pilot in WP0, then a spend cap (A14) for the 48 runs. |
 | Name clash | Rename after launch | Check Agensi and GitHub before WP3. Rename is cheap before release. |
 | Codex changes goals, plugins or onboarding | Breakage | Pin the tested Codex version in the docs. Rerun the WP0 spikes on each Codex minor release. |
 
@@ -412,7 +471,7 @@ Suggested PR order, one concern each: WP0 findings, WP7 rule wording, WP1 with W
 
 | Id | Open point | Recommendation | Maps to |
 | --- | --- | --- | --- |
-| P1 | Proof and eval design | 12 tasks x 3 runs, two arms, the metrics in 5.2 and the thresholds in 5.4. | A2, A3, A14 |
+| P1 | Proof and eval design | Settled as D12. Only the spend cap (A14) is still open. | D12, A14 |
 | P2 | Visuals | Settled as D11. No longer open. | D11 |
 | P3 | Skill name | `done-deal`. | A1 |
 | P4 | Codex facts still unverified | Close them in WP0 before any skill text is written. Listed below. | A5, A6 |
