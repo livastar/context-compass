@@ -1,0 +1,313 @@
+{
+  "note": "Copy for the Goal Budget Planner explainers. Images 3 and 5 use figures from one real run (codex-cli 0.171.0, gpt-6.2-astra, 2026-11-30). Image 4 is an illustration with example figures.",
+  "footer": "Goal Budget Planner · free beta for Codex · effect on results not yet measured",
+  "hero": {
+    "title": "Agree the finish line and the budget before Codex starts.",
+    "sub": "Then it works inside that budget, and a fresh check decides when it is done.",
+    "panels": [
+      [
+        "Agree",
+        [
+          "3 to 7 pass or fail criteria",
+          "A token budget you approve",
+          "Nothing starts before your yes"
+        ]
+      ],
+      [
+        "Work inside it",
+        [
+          "Runs as a Codex goal with that budget",
+          "Spend is checked before every step",
+          "Budget reached: it stops and asks"
+        ]
+      ],
+      [
+        "Checked fresh",
+        [
+          "A verifier with no memory of the work",
+          "Runs the tests or checks the text",
+          "Only its pass counts as done"
+        ]
+      ]
+    ],
+    "bar": "Stops at the first verified pass, even with budget left",
+    "chips": [
+      "Code and written work",
+      "Runs locally, no network calls",
+      "No hooks",
+      "Receipt in tokens and dollars"
+    ]
+  },
+  "install": {
+    "title": "Install in three steps",
+    "sub": "A Codex plugin from GitHub. No hooks and no network calls.",
+    "steps": [
+      [
+        "Add the marketplace",
+        "codex plugin marketplace add livastar/context-compass",
+        true
+      ],
+      [
+        "Install the plugin",
+        "codex plugin add goal-budget-planner@livastar-context-tools",
+        true
+      ],
+      [
+        "Answer two setup questions",
+        "They are asked once, on first use.",
+        false
+      ]
+    ],
+    "questions": [
+      [
+        "Run on every prompt?",
+        "yes  /  no, call me by name only"
+      ],
+      [
+        "Where is the line between small and large?",
+        "Default: about 5,000 estimated tokens"
+      ]
+    ],
+    "pause": "Pause any time: budget skip · budget off",
+    "promptLabel": "YOUR FIRST PROMPT",
+    "prompt": "A customer is angry that her order is nine days late. Here is the thread and our refund policy. Write a reply I can send.",
+    "after": [
+      "Small task? It just runs, with a one-line note.",
+      "Larger task? You get criteria and a budget to approve first."
+    ]
+  },
+  "approval": {
+    "title": "You approve the criteria and the budget first",
+    "sub": "“Checkout shows the wrong total when the cart is empty and a discount code is still applied. Can you fix it?”",
+    "card": [
+      [
+        "GOAL BUDGET PLANNER  ·  approval needed",
+        "head"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Done means:",
+        "dim"
+      ],
+      [
+        "  1. total([], code) returns 0 for SAVE10 and FIVEOFF",
+        ""
+      ],
+      [
+        "  2. An empty cart totals 0 with no code or an unknown code",
+        ""
+      ],
+      [
+        "  3. The new test fails before the fix and passes after.",
+        ""
+      ],
+      [
+        "     npm test and npm run lint pass",
+        ""
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Approach: add the four cases, then fix total()",
+        ""
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Estimate:  33,000 tokens   about $0.53   rough estimate",
+        "num"
+      ],
+      [
+        "Budget:    66,000 tokens   about $1.06   I stop and ask at this line",
+        "num"
+      ],
+      [
+        "Includes about 30,000 tokens for one fresh check.",
+        "dim"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Reply: yes  /  change budget  /  edit criteria",
+        "ok"
+      ]
+    ],
+    "notes": [
+      [
+        "You own the finish line",
+        "Edit or replace any criterion before work starts."
+      ],
+      [
+        "You approve the maximum",
+        "The budget is twice the estimate. Change it if you like."
+      ],
+      [
+        "Dollars are a size guide",
+        "API list price equivalent. Not a bill on a ChatGPT plan."
+      ]
+    ],
+    "caption": "Figures from one real run on a small bug fix, 30 Nov 2026. Yours will differ."
+  },
+  "run": {
+    "title": "A run: check, switch approach, stop at the pass",
+    "sub": "Task: merge two customer exports, remove duplicates and fix the date formats.",
+    "rows": [
+      [
+        "Round 1",
+        "Merge with a plain join",
+        "Script written and run.",
+        "plain",
+        22
+      ],
+      [
+        "Fresh check",
+        "FAIL on criterion 2",
+        "Anna@shop.com and anna@shop.com were both kept.",
+        "stop",
+        40
+      ],
+      [
+        "Switch approach",
+        "Match emails without regard to case",
+        "Said out loud, with the reason.",
+        "plain",
+        44
+      ],
+      [
+        "Round 2",
+        "Rerun on both exports",
+        "Output matches the expected file row for row.",
+        "plain",
+        58
+      ],
+      [
+        "Fresh check",
+        "PASS on all 4 criteria",
+        "Stopped here, with budget left.",
+        "ok",
+        76
+      ]
+    ],
+    "meter": {
+      "label": "SPEND AGAINST BUDGET",
+      "budget": "Budget 120,000 tokens",
+      "spent": "Spent 91,000 tokens",
+      "rule": "Checked before every step"
+    },
+    "caption": "Illustration of the flow with example figures. Not a measured result."
+  },
+  "result": {
+    "title": "The receipt",
+    "sub": "Each criterion with its evidence, then what it cost.",
+    "head": "GOAL BUDGET PLANNER  ·  done, verified",
+    "rows": [
+      [
+        "1. Empty cart totals 0 for SAVE10 and FIVEOFF",
+        "ran: npm test, 8 passed"
+      ],
+      [
+        "2. Empty cart totals 0 with no code or an unknown code",
+        "ran: npm test, 8 passed"
+      ],
+      [
+        "3. New test fails before the fix, passes after. Lint passes",
+        "FIVEOFF gave -5 on a copy of the original"
+      ]
+    ],
+    "bars": [
+      [
+        "Estimate",
+        33000,
+        "33,000"
+      ],
+      [
+        "Spent",
+        36461,
+        "36,461"
+      ],
+      [
+        "Budget",
+        66000,
+        "66,000"
+      ]
+    ],
+    "facts": [
+      "1 round",
+      "Fresh-context verifier",
+      "About $0.46, API list price equivalent"
+    ],
+    "caption": "From one real run on a small bug fix, 30 Nov 2026. One run is not proof."
+  },
+  "flow": {
+    "title": "How one run goes",
+    "sub": "Small prompts pass straight through. Larger ones get the full flow.",
+    "steps": [
+      [
+        "Size check",
+        "Estimates the new tokens. No tool calls.",
+        [
+          "Small task: runs directly",
+          "plain"
+        ]
+      ],
+      [
+        "Criteria",
+        "3 to 7, pass or fail. You agree them.",
+        null
+      ],
+      [
+        "Approaches",
+        "2 or 3 ways, each with a rough cost.",
+        null
+      ],
+      [
+        "Approval",
+        "Estimate, budget and price on one card.",
+        [
+          "Nothing spent before your yes",
+          "ok"
+        ]
+      ],
+      [
+        "Work",
+        "One round. Spend is read before every step.",
+        [
+          "Budget reached: stop and ask",
+          "stop"
+        ]
+      ],
+      [
+        "Fresh check",
+        "A new agent tests each criterion.",
+        [
+          "Fail: switch approach, go again",
+          "stop"
+        ]
+      ],
+      [
+        "Receipt",
+        "Evidence, tokens and dollars.",
+        [
+          "Never “done” without a fresh pass",
+          "ok"
+        ]
+      ]
+    ],
+    "limitsLabel": "WHAT IT DOES NOT DO",
+    "limits": [
+      "Guarantee correct work",
+      "Stop Codex in the middle of a step",
+      "Save tokens on small tasks",
+      "Track or send any usage data"
+    ]
+  }
+}
