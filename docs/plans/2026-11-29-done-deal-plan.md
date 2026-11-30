@@ -33,6 +33,27 @@ Decisions D1 to D12 are already settled and are recorded in section 4. The items
 
 ---
 
+## 0a. Decision log, 2026-11-30
+
+Stan's answers after reading this plan. They override the text below where the two differ.
+
+| Topic | Decision |
+| --- | --- |
+| Name (A1, P3) | `goal-budget-planner`, title "Goal Budget Planner". `done-deal` is retired. |
+| First release | Lean beta: spikes, skill text, cost, usage and settings scripts, GitHub plugin entry, Agensi ZIP, visuals 1 to 5 plus a flow overview in slot 6. Listed as beta, not yet measured. |
+| A5 to A14 | As recommended, except the usage counter (D5, A9, A11, A12) is left out of v0.1. No ping script and no change to the "no default network calls" rule. |
+| Price (question 1) | Free on Agensi while beta. |
+| Later | The 12 task fixtures, the 48-run eval, the proof chart and the counter. The ship bar in 5.6 is not met by the beta. |
+
+Spike results that change this plan (details in `docs/goal-budget-planner/spike-findings.md` on the build branch):
+
+- D1 and D2: Codex accepts a goal with a token budget but did not stop a run that passed it. The budget is a limit the skill checks between steps, not a hard cap enforced by Codex.
+- D1: goal usage counts new work only. Cached input is not in it, so the price is read from the session log.
+- D6: a fresh-context sub-agent works on default settings and its tokens count against the goal, about 29,000 before it reads anything on the test machine.
+- Section 8 and 10: the explainers live in `docs/goal-budget-planner/visuals/` and `assets/goal-budget-planner/`, because the existing visual scripts expect a fixed file set under `docs/skill-visuals/`.
+
+---
+
 ## 1. Summary and what the user gets
 
 In plain words: before Codex starts a larger task, it tells you what "done" will mean and the most it will cost. You agree. It works inside that limit. A separate fresh check decides whether it is really done. It stops the moment the check passes and shows you what it spent.
