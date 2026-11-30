@@ -22,6 +22,16 @@ The default output is a Markdown report with:
 
 Every recommendation cites file evidence.
 
+## Goal Budget Planner (beta)
+
+A second plugin in this marketplace. Before a larger task, you agree pass or fail criteria and a token budget. Codex works inside it, and a fresh-context check decides when it is done. Free, local, no hooks, no network calls. Its effect on results is not measured yet.
+
+```bash
+codex plugin add goal-budget-planner@livastar-context-tools
+```
+
+Guide, costs and limits: [docs/goal-budget-planner/README.md](docs/goal-budget-planner/README.md).
+
 ## Paid Skill Visuals
 
 Each paid DS Light skill has a visual guide: what it does, how it acts, one sample run, and the result you should get. See [docs/skill-visuals](docs/skill-visuals/README.md).
