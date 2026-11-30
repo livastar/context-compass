@@ -1,0 +1,49 @@
+{
+  "name": "goal-budget-planner",
+  "version": "0.1.0",
+  "description": "Beta. Agree pass or fail criteria and a token budget before a larger Codex task, work inside the budget, and let a fresh-context check decide when it is done.",
+  "author": {
+    "name": "DS Light / Stanislav Ivanov",
+    "url": "https://ivanostanis.com"
+  },
+  "homepage": "https://livastar.observer",
+  "repository": "https://github.com/livastar/context-compass",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "goals",
+    "budget",
+    "verification",
+    "local-first"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Goal Budget Planner",
+    "shortDescription": "Agree the finish line and the budget first. Beta.",
+    "longDescription": "Goal Budget Planner (beta) adds a short agreement before larger tasks: 3 to 7 pass or fail criteria and a token budget that you approve. Codex then works as a goal with that budget, checks spend before every step, and asks a fresh-context verifier to decide whether the criteria pass. You get a receipt with tokens and an API list price equivalent. It works for code and for written work. It runs locally, has no hooks and makes no network calls. Its effect on results has not been measured yet.",
+    "developerName": "DS Light / Stanislav Ivanov",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://livastar.observer",
+    "privacyPolicyURL": "https://livastar.observer",
+    "termsOfServiceURL": "https://livastar.observer",
+    "defaultPrompt": [
+      "Budget this task before you start.",
+      "Set up Goal Budget Planner.",
+      "Agree criteria and a budget, then fix this bug."
+    ],
+    "brandColor": "#166534",
+    "composerIcon": "./assets/goal-budget-planner-small.svg",
+    "logo": "./assets/goal-budget-planner.svg",
+    "screenshots": []
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/goal-budget-planner/SKILL.md"
+    }
+  }
+}

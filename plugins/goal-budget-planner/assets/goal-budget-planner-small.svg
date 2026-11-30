@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="64" height="64" role="img" aria-labelledby="t">
+<title id="t">Goal Budget Planner</title>
+<rect width="128" height="128" rx="28" fill="#0f172a"/>
+<path d="M40 100V28" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+<path d="M40 30h46l-10 15 10 15H40z" fill="#22c55e"/>
+<rect x="54" y="84" width="50" height="14" rx="7" fill="#334155"/>
+<rect x="54" y="84" width="31" height="14" rx="7" fill="#fbbf24"/>
+</svg>

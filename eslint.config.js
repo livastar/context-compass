@@ -34,6 +34,7 @@ export default [
       "dist/**",
       "node_modules/**",
       "plugins/context-compass/scripts/context-compass.mjs",
+      "plugins/goal-budget-planner/skills/goal-budget-planner/scripts/**",
       "tests/fixtures/**"
     ]
   }
