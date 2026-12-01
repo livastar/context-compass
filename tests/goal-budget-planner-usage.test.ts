@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { diffTotals, findRollouts, readRolloutTotals, roughTokens, sessionTotals } from "../src/goal-budget-planner/usage.js";
@@ -26,6 +27,14 @@ function home(): string {
   writeFileSync(join(day, "rollout-2026-11-30T10-02-00-other-9.jsonl"),
     [JSON.stringify({ type: "session_meta", payload: { id: "other-9", source: { parent_thread_id: "someone-else" } } }), tokenLine(9999, 0, 9999)].join("\n") + "\n");
   return root;
+}
+
+function runUsage(root: string, mode: "--mark" | "--report"): Record<string, unknown> {
+  const cli = "plugins/goal-budget-planner/skills/goal-budget-planner/scripts/usage.mjs";
+  return JSON.parse(execFileSync(process.execPath, [cli, mode], {
+    encoding: "utf8",
+    env: { ...process.env, CODEX_HOME: root, CODEX_THREAD_ID: "parent-1", TMPDIR: root, TEMP: root, TMP: root }
+  })) as Record<string, unknown>;
 }
 
 describe("goal-budget-planner usage", () => {
@@ -66,5 +75,41 @@ describe("goal-budget-planner usage", () => {
     const now = { input: 1300, cachedInput: 900, output: 60, reasoning: 7, threads: 2 };
     const mark = { input: 100, cachedInput: 50, output: 5, reasoning: 0, threads: 1 };
     assert.deepEqual(diffTotals(now, mark), { input: 1200, cachedInput: 850, output: 55, reasoning: 7, threads: 2 });
+  });
+
+  it("reports only parent and verifier usage after this run's mark", (t) => {
+    const root = home();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const before = runUsage(root, "--report");
+    assert.equal(before.source, "unavailable");
+    assert.equal(before.input, undefined);
+    assert.equal(runUsage(root, "--mark").marked, true);
+
+    const [parent, verifier] = findRollouts(root, "parent-1");
+    assert.ok(parent && verifier);
+    appendFileSync(parent, tokenLine(1100, 850, 50, 7) + "\n");
+    appendFileSync(verifier, tokenLine(330, 110, 25) + "\n");
+    const report = runUsage(root, "--report");
+    assert.equal(report.source, "Codex session log");
+    assert.deepEqual([report.input, report.cached, report.output, report.newWork], [130, 60, 15, 85]);
+  });
+
+  it("reports unavailable when the mark is unreadable or cannot yield a valid token split", (t) => {
+    const root = home();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    assert.equal(runUsage(root, "--mark").marked, true);
+    const name = readdirSync(root).find((file) => file.endsWith(".json"));
+    assert.ok(name);
+    for (const mark of [
+      "{",
+      JSON.stringify({}),
+      JSON.stringify({ input: 1400, cachedInput: 900, output: 60, reasoning: 7, threads: 2 }),
+      JSON.stringify({ input: 1200, cachedInput: 600, output: 60, reasoning: 7, threads: 2 })
+    ]) {
+      writeFileSync(join(root, name), mark);
+      const report = runUsage(root, "--report");
+      assert.equal(report.source, "unavailable");
+      assert.equal(report.input, undefined);
+    }
   });
 });

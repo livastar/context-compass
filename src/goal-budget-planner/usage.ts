@@ -131,6 +131,28 @@ function isMain(): boolean {
   }
 }
 
+function unavailable(reason: string): void {
+  process.stdout.write(JSON.stringify({
+    source: "unavailable", reason, advice: "Use goal usage for tokens and say the price is approximate."
+  }) + "\n");
+}
+
+function validTotals(value: unknown): value is Totals {
+  if (value === null || typeof value !== "object") return false;
+  const { input, cachedInput, output, reasoning, threads } = value as Totals;
+  return [input, cachedInput, output, reasoning, threads].every(n => Number.isSafeInteger(n) && n >= 0)
+    && cachedInput <= input && reasoning <= output && threads > 0;
+}
+
+function readMark(file: string): Totals | null {
+  try {
+    const data: unknown = JSON.parse(readFileSync(file, "utf8"));
+    return validTotals(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 function main(argv: string[]): void {
   const mode = argv[0];
   if (mode === "--rough") {
@@ -143,7 +165,7 @@ function main(argv: string[]): void {
   const codexHome = process.env.CODEX_HOME ?? join(homedir(), ".codex");
   const totals = threadId ? sessionTotals(codexHome, threadId) : null;
   if (!threadId || !totals) {
-    process.stdout.write(JSON.stringify({ source: "unavailable", reason: threadId ? "No session log found for this thread." : "CODEX_THREAD_ID is not set.", advice: "Use goal usage for tokens and say the price is approximate." }) + "\n");
+    unavailable(threadId ? "No session log found for this thread." : "CODEX_THREAD_ID is not set.");
     return;
   }
   const markFile = join(tmpdir(), `goal-budget-planner-${threadId}.json`);
@@ -157,11 +179,19 @@ function main(argv: string[]): void {
     process.stdout.write(JSON.stringify({ source: "Codex session log", marked: saved, totals }) + "\n");
     return;
   }
-  const mark = existsSync(markFile) ? (JSON.parse(readFileSync(markFile, "utf8")) as Totals) : null;
-  const used = mark ? diffTotals(totals, mark) : totals;
+  const mark = readMark(markFile);
+  if (!mark) {
+    unavailable("The start mark is missing or unreadable.");
+    return;
+  }
+  const used = diffTotals(totals, mark);
+  if (totals.threads < mark.threads || !validTotals(used)) {
+    unavailable("The session counters no longer yield a valid split from the start mark.");
+    return;
+  }
   process.stdout.write(JSON.stringify({
     source: "Codex session log",
-    since: mark ? "the mark taken at the start of this run" : "the start of the session (no mark was found)",
+    since: "the mark taken at the start of this run",
     input: used.input, cached: used.cachedInput, output: used.output, reasoning: used.reasoning,
     newWork: used.input - used.cachedInput + used.output,
     threads: used.threads

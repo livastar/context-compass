@@ -2,45 +2,45 @@
   "note": "Copy for the Goal Budget Planner explainers. Images 3 and 5 use figures from one real run (codex-cli 0.171.0, gpt-6.2-astra, 2026-11-30). Image 4 is an illustration with example figures.",
   "footer": "Goal Budget Planner · free beta for Codex · effect on results not yet measured",
   "hero": {
-    "title": "Agree the finish line and the budget before Codex starts.",
-    "sub": "Then it works inside that budget, and a fresh check decides when it is done.",
+    "title": "What did Codex actually verify before you ship?",
+    "sub": "Agree on the tests and a token budget. A fresh agent checks the result and shows you the evidence.",
     "panels": [
       [
-        "Agree",
+        "Set the criteria",
         [
-          "3 to 7 pass or fail criteria",
-          "A token budget you approve",
-          "Nothing starts before your yes"
+          "Name what has to pass",
+          "See the cost of the independent check",
+          "Approve the criteria and budget together"
         ]
       ],
       [
-        "Work inside it",
+        "Check spend",
         [
-          "Runs as a Codex goal with that budget",
-          "Spend is checked before every step",
-          "Budget reached: it stops and asks"
+          "Review usage between steps",
+          "A step can overshoot the budget",
+          "Decide whether to fund another round"
         ]
       ],
       [
-        "Checked fresh",
+        "Read the receipt",
         [
-          "A verifier with no memory of the work",
-          "Runs the tests or checks the text",
-          "Only its pass counts as done"
+          "See what a fresh agent tested",
+          "Check evidence for each criterion",
+          "See how many tokens the run used"
         ]
       ]
     ],
     "bar": "Stops at the first verified pass, even with budget left",
     "chips": [
-      "Code and written work",
-      "Runs locally, no network calls",
-      "No hooks",
-      "Receipt in tokens and dollars"
+      "Bug fixes",
+      "Policy-sensitive drafts",
+      "Local usage readings",
+      "Free beta"
     ]
   },
   "install": {
-    "title": "Install in three steps",
-    "sub": "A Codex plugin from GitHub. No hooks and no network calls.",
+    "title": "Try one task with Goal Budget Planner",
+    "sub": "The free beta works by name on your first task. You can set preferences later.",
     "steps": [
       [
         "Add the marketplace",
@@ -53,27 +53,27 @@
         true
       ],
       [
-        "Answer two setup questions",
-        "They are asked once, on first use.",
+        "Start a new chat in Codex",
+        "Call the skill by name and describe what you want checked.",
         false
       ]
     ],
     "questions": [
       [
-        "Run on every prompt?",
-        "yes  /  no, call me by name only"
+        "Want it on larger prompts automatically?",
+        "You can enable this later in setup."
       ],
       [
-        "Where is the line between small and large?",
-        "Default: about 5,000 estimated tokens"
+        "How large should a prompt be?",
+        "The default threshold is about 5,000 tokens."
       ]
     ],
     "pause": "Pause any time: budget skip · budget off",
-    "promptLabel": "YOUR FIRST PROMPT",
-    "prompt": "A customer is angry that her order is nine days late. Here is the thread and our refund policy. Write a reply I can send.",
+    "promptLabel": "TRY THIS ONE-OFF PROMPT",
+    "prompt": "$goal-budget-planner Run the full check. Draft a reply to an order nine days late. Our policy refunds shipping after seven days. Offer only what it covers. Keep the reply under 80 words.",
     "after": [
-      "Small task? It just runs, with a one-line note.",
-      "Larger task? You get criteria and a budget to approve first."
+      "Read the criteria and budget on one card.",
+      "Approve or edit them before Codex drafts."
     ]
   },
   "approval": {
@@ -125,7 +125,7 @@
         "num"
       ],
       [
-        "Budget:    66,000 tokens   about $1.06   I stop and ask at this line",
+        "Budget:    66,000 tokens   about $1.06   checked between steps",
         "num"
       ],
       [
@@ -147,12 +147,12 @@
         "Edit or replace any criterion before work starts."
       ],
       [
-        "You approve the maximum",
-        "The budget is twice the estimate. Change it if you like."
+        "You set the budget",
+        "A step can overshoot. Codex asks before starting more work."
       ],
       [
-        "Dollars are a size guide",
-        "API list price equivalent. Not a bill on a ChatGPT plan."
+        "How to read the price",
+        "API list price equivalent from 30 Nov 2026. ChatGPT plan billing is separate."
       ]
     ],
     "caption": "Figures from one real run on a small bug fix, 30 Nov 2026. Yours will differ."
@@ -201,13 +201,13 @@
       "label": "SPEND AGAINST BUDGET",
       "budget": "Budget 120,000 tokens",
       "spent": "Spent 91,000 tokens",
-      "rule": "Checked before every step"
+      "rule": "Spend checked between steps"
     },
     "caption": "Illustration of the flow with example figures. Not a measured result."
   },
   "result": {
-    "title": "The receipt",
-    "sub": "Each criterion with its evidence, then what it cost.",
+    "title": "What passed, and what did it cost?",
+    "sub": "After the receipt you can share one detail about when you would use the skill again.",
     "head": "GOAL BUDGET PLANNER  ·  done, verified",
     "rows": [
       [
@@ -249,19 +249,19 @@
   },
   "flow": {
     "title": "How one run goes",
-    "sub": "Small prompts pass straight through. Larger ones get the full flow.",
+    "sub": "Call the planner for one task, or turn it on for larger prompts in setup.",
     "steps": [
       [
         "Size check",
-        "Estimates the new tokens. No tool calls.",
+        "Estimate the work and the check.",
         [
-          "Small task: runs directly",
+          "Always-on skips small tasks",
           "plain"
         ]
       ],
       [
         "Criteria",
-        "3 to 7, pass or fail. You agree them.",
+        "Name a check for each requested outcome.",
         null
       ],
       [
@@ -271,15 +271,15 @@
       ],
       [
         "Approval",
-        "Estimate, budget and price on one card.",
+        "Agree on criteria and budget on one card.",
         [
-          "Nothing spent before your yes",
+          "Task starts after approval",
           "ok"
         ]
       ],
       [
         "Work",
-        "One round. Spend is read before every step.",
+        "Check spend before the next step.",
         [
           "Budget reached: stop and ask",
           "stop"
@@ -295,7 +295,7 @@
       ],
       [
         "Receipt",
-        "Evidence, tokens and dollars.",
+        "Read the evidence and the cost.",
         [
           "Never “done” without a fresh pass",
           "ok"

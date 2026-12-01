@@ -22,7 +22,7 @@ Budget = estimate times `budgetMultiplier` (default 2), rounded up to a thousand
 
 ## Size check for the gate
 
-For step 1 use only reading, writing and tool output. Leave the check out, or every prompt would land above the threshold. Do it in your head, with no tool calls.
+For the always-on threshold use only reading, writing and tool output. Leave the check out, or every prompt would land above the threshold. Do it in your head, with no tool calls.
 
 ## What was measured
 
@@ -34,7 +34,7 @@ One machine, Codex 0.171.0, 2026-11-30, one run each. These are single observati
 | Small bug fix with a new test, no skill | about 25,000, most of it the first load of the session context |
 | Short customer email from two source files, no skill | about 31,000, same reason |
 
-So on a small task the fresh check can cost as much as the task. The full flow pays off only when a wrong "done" would cost more than the check. Tell the user this when they ask whether to lower the threshold.
+So on a small task the fresh check can cost as much as the task. Show this overhead when the user requests a small trial or asks whether to lower the threshold. They decide whether a second check is worth it.
 
 ## Limits
 

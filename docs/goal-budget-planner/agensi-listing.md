@@ -1,58 +1,51 @@
-# Agensi listing draft: Goal Budget Planner
+# Goal Budget Planner · Agensi listing draft
 
-Status: draft. Nothing has been uploaded. Upload file: `dist/agensi/goal-budget-planner.zip` (run `npm run package:goal-budget-planner`).
-
-| Field | Value |
+| Listing field | Value |
 | --- | --- |
-| Title | Goal Budget Planner (beta) |
-| Price | Free |
+| Title | Goal Budget Planner |
+| Price | Free beta |
 | Category | Productivity |
-| Tags | codex, goals, budget, verification, planning |
+| Tags | Codex, code review, verification, token budget, writing |
+| ZIP | `dist/agensi/goal-budget-planner.zip` |
 | Logo | `assets/goal-budget-planner/logo-512.png` |
-| Screenshots | `01-hero.png` to `06-flow.png` in `assets/goal-budget-planner/`. Use the `.gif` of the same name where an animated slot is wanted. |
+| Gallery | `01-hero.png` through `06-flow.png` in `assets/goal-budget-planner/`. Matching GIFs are available. |
 
-## Summary (one line)
+## Summary
 
-Agree pass or fail criteria and a token budget before a larger Codex task, then let a fresh check decide when it is done.
+Agree on what “done” means for a Codex task, approve a token budget, and get an independent check with evidence for each requirement.
 
 ## Description
 
-Before Codex starts a larger task, Goal Budget Planner asks you to agree two things: what "done" means, as 3 to 7 pass or fail criteria, and the most the task may cost, as a token budget with an API list price equivalent.
+When a checkout fix is ready to ship or a customer reply is ready to send, what would make you trust it? Goal Budget Planner puts those checks and the estimated cost on one approval card. You can edit the criteria, approve the work, or stop there.
 
-Codex then works as a goal with that budget. The skill reads the spend before every step and stops to ask when the budget is reached. After each round a new agent with no memory of the work tests every criterion. Code is checked by running things. Written work is checked against the criteria with quoted evidence. Only that agent's pass counts as done. You get a receipt with the evidence, the tokens and the price.
+After approval, a fresh Codex agent tests the result. For code, it runs the agreed checks. For writing, it compares the result with your source and quotes the evidence. The receipt shows what passed, what couldn't be verified, and how many tokens the work used.
 
-It works for code and for written work: a bug fix, a feature, an email, a summary, a plan.
+In one checkout run, the verifier could test the empty-cart total but couldn't inspect the currency shown to the shopper. The run stopped with that evidence still missing. A separate run verified all eight tests and used 36,461 of 66,000 approved goal tokens.
 
-This is a beta. Its effect on results has not been measured, and it adds cost. In one test on a small bug fix the full flow cost about three times a plain run, and the plain run was also correct. Use it where a wrong "done" is expensive, and keep small tasks under the threshold.
+## Try it
 
-## What it does not do
+```text
+$goal-budget-planner Use the full workflow for a small trial. Reply to a customer whose order is nine days late. Our policy allows a shipping-fee refund after seven days and a full refund only for a confirmed lost parcel. This parcel is in transit. In under 80 words, offer the shipping-fee refund, explain the full-refund condition, and ask whether to process the shipping-fee refund. Show me the approval card first.
+```
 
-- It does not guarantee correct work. A pass is only as good as the criteria you agree.
-- It is not a hard cap. Codex does not stop in the middle of a step. The skill checks spend between steps and reports any overshoot.
-- It does not save tokens on small tasks.
-- It collects no usage data and makes no network calls.
+Call the skill for this task alone. Settings are optional. If you approve the card, the verifier can check the policy, count the words, and quote the offer.
 
-## Compatibility
+## Cost and compatibility
 
-Tested on Codex CLI 0.171.0 on macOS. Needs Codex goals and sub-agents for the full flow. Without sub-agents the check runs in the same context and the result is labelled "unverified pass". The bundled scripts need Node 22 or later. Without them the skill shows tokens only, with no dollar figures.
+The beta is free to install. Codex usage still applies. In a one-run comparison on a small fix, plain Codex and the planner both solved it. Whole-conversation API list price equivalents were about $0.29 and $0.92 respectively. A fresh verifier loaded roughly 29,000 tokens of context on that machine. These figures are observations from the pilot. The effect on quality and cost across tasks remains unmeasured.
 
-## Permissions
+The planner checks spend between steps. A step can overshoot the token budget, which the receipt reports. Dollar figures, when available, use dated API list prices. On a ChatGPT plan they serve as a size guide.
 
-Reads: your Codex session log (token totals and model id only), the bundled price table. Writes: one settings file in your config folder, and two lines in your `AGENTS.md` if you say yes to always-on.
+Tested on Codex CLI 0.171.0 on macOS. Goals and sub-agents support the full workflow. If a fresh verifier is unavailable, the receipt labels a self-check unverified. Local helpers require Node 22 or later. If your Agensi client supplies only the skill text, you can still try the prompt above in Codex. The planner uses its built-in defaults and labels rough token counts. Dollar figures require the bundled helpers and a known model price.
 
-## FAQ
+## Privacy and feedback
 
-**Is the budget enforced?** The skill reads the goal's spend before every step and stops at the budget. Codex itself did not stop a test goal that ran past its budget, so one step can overshoot. The receipt says so when it happens.
+The bundled helpers use local Codex logs, a local price table and a temporary usage mark. Optional setup stores preferences locally and can add an always-on instruction with your approval. The skill has no telemetry and never submits a review for you.
 
-**Why is the dollar figure larger than I expect?** It is an API list price equivalent and includes cached input. On a ChatGPT plan it is a size guide, not a bill.
-
-**Can I use it only sometimes?** Yes. Answer "by name only" at setup, or say `budget skip` or `budget off`.
-
-**Does it produce a file?** No. The criteria, the approval card and the receipt are chat text.
+Your experience with the free beta will shape the paid v2. After one task, leave a review here on Agensi. What kind of work did you try? Would you use it again? What would you change first? Please keep private inputs out of the review.
 
 ## Before upload
 
-- [ ] Confirm the name is free on Agensi.
-- [ ] Upload the ZIP, logo and six stills, then check the public page in a fresh load.
-- [ ] Check that GIFs stay animated in the gallery.
-- [ ] Record the listing URL here.
+- [ ] Confirm the name is available and the price is set to free.
+- [ ] Build the ZIP with `npm run package:goal-budget-planner`.
+- [ ] Upload the ZIP, logo and six stills. Check the public page and any animated gallery slots after publication.

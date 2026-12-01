@@ -1,182 +1,45 @@
 ---
 name: goal-budget-planner
-description: Use before any larger task in Codex, technical or not (a code fix, a feature, a letter, a plan, an analysis), to agree pass or fail criteria and a token budget first, work inside that budget, have a fresh-context check decide whether the work is done, and end with a receipt of tokens and dollars spent. Also use when the user says "goal budget planner", "budget this task", "plan this goal", or one of the pause words "budget skip", "budget off", "budget uninstall".
+description: Agree on a token budget and a definition of done before a Codex task, then get an independent check and a spend receipt. Use when someone asks to budget a task, requests this workflow by name, or has enabled it for larger prompts.
 ---
 
-# Goal Budget Planner (beta)
+# Goal Budget Planner · free beta
 
-Before a larger task starts, the user agrees what "done" means and the most it may cost. You work inside that limit. A check that did not do the work decides whether it is done. You stop at the first verified pass and show what was spent.
+Help the user decide whether an independent check is worth its cost on this task. Agree on the evidence and budget up front. Stop at the first verified pass.
 
-Beta: the effect on results is not measured yet. Do not claim it saves tokens or improves quality.
+## Choose the path
 
-Scripts live in `scripts/` next to this file. Run them with `node <this skill folder>/scripts/<name>.mjs`. They are local, read-only apart from one settings file, and make no network calls.
+- **Named trial.** “$goal-budget-planner” or “budget this task” requests the full workflow, even on a small example. Use the defaults on a first run. Offer configuration only when asked. If called with no task, ask what the user wants checked.
+- **Always-on.** When the user has enabled the planner, estimate the work from the prompt before opening files. Below their threshold (default 5,000 new tokens, excluding the verifier), do the task directly and append a one-line rough size estimate. Otherwise use the approval card. Ordinary requests outside this mode proceed normally.
+- **Controls.** `budget skip` skips this prompt. `budget off` pauses this session. For setup or `budget uninstall`, follow [setup and removal](references/setup.md). A named specialist skill leads its own job. Never invoke the planner inside its verifier.
+- **Unattended.** A prompt can supply the task, accepted criteria, an explicit token budget and authorization to execute and check it. Use those terms directly. If a necessary approval is missing on an explicit planner request, return the proposed card and leave the work pending. For incidental always-on use, follow the original task normally.
 
-If the scripts are not on disk or Node is missing, carry on without them: use the defaults (threshold 5,000 tokens, budget 2x the estimate, 30,000 tokens per fresh check), count roughly, show tokens without dollars, and say so on the card and the receipt.
+Run Node helpers relative to **this skill folder**, even when the working directory is elsewhere. `node scripts/settings.mjs get` reads preferences. If only the skill text is available, use defaults in the conversation. The examples below show the script paths relative to this file.
 
-## When not to run
+## One approval card
 
-Do nothing from this skill, and say nothing about it, when any of these is true:
+Turn the original ask into observable criteria (usually 3–7). Name an available command, artifact or source that decides each one. Include every requested deliverable. When evidence for a requirement is missing, show the limitation and ask for the source or an explicit scope change. Use the criteria the user already supplied.
 
-- The user wrote `budget skip` in this prompt, or `budget off` earlier in this session.
-- You are a verifier or any other sub-agent. This skill never runs inside its own check.
-- The user called another skill by name for this task. That skill leads.
-- Nobody can answer questions (`codex exec`, automations, scheduled runs) and the prompt does not already contain criteria and a token budget. Then do the task normally and add only the one-line note from step 2.
+Estimate reading, edits, tool output and the number of checks. Include the verifier once per planned round (default 30,000 new tokens per check, adjustable). One historical run used about 29,000 just to start a verifier. Calculate the estimate and suggested budget with `node scripts/cost.mjs --estimate <tokens> --multiplier <factor>` (default 2). Retain a budget the user specified. See [estimating](references/estimating.md) when a breakdown is needed.
 
-`budget uninstall`: show the block from "Always-on" below, remove it from the user's `AGENTS.md` after a yes, and run `settings.mjs set alwaysOn=false`.
+Show one compact card: **what will pass**, **how you will check it**, **rough estimate including the fresh check**, and **token budget to approve**. Show a meaningful alternative if cost or risk would change the user's choice. If the estimate exceeds their budget, offer a narrower check or stop. Quote dollars only when model and table support them, as a dated, approximate API list price equivalent. An individual step can exceed its estimate and the budget.
 
-## The flow
+End with “Approve this goal and its token budget, edit the criteria, or stop.” One approval covers the stated criteria, work, budget and fresh verification. A request to preview the card ends here. Start only after approval, including explicit approval already given for these terms.
 
-### 0. Settings, once per session
+## Work and check
 
-Run `node scripts/settings.mjs get`. If `setupDone` is false, ask the two setup questions in [references/setup.md](references/setup.md), save the answers with `settings.mjs set`, and continue. If the file cannot be written, use the answers for this session and say so in one line.
+1. Start a Codex goal with the approved objective and `token_budget` if available. Track whether **this run successfully created that goal**. Only then read its remaining tokens and complete it. If creation fails or another goal owns the thread, use a separate rough count for this run, including reviewer work, and disclose that on the receipt. Leave the existing goal alone. Run `node scripts/usage.mjs --mark` at the start of approved work if available. Remember whether this invocation returned `marked: true`.
+2. Before each work round and each verification, check remaining budget against the estimated cost, reserving room for the check and receipt (about 3%). Stop if the next step cannot fit or a completed step overshot. Show what passed, what remains, spend and the estimated cost to continue. Only an explicit user-approved extension can fund further work. Respect host limits even after approval.
+3. For independent verification, start a read-only reviewer with fresh context (`spawn_agent` with `fork_turns: "none"` in Codex). Send exactly the original ask, the agreed criteria including any explicit scope changes, the result itself or its paths, how to check it, and the reviewer's budget. Keep the worker's reasoning and verdict out of the brief. The reviewer independently runs tests or compares the output to the supplied sources, gives evidence for every criterion, and flags omitted deliverables. See the [verifier brief](references/verifier-brief.md) and [checks for written work](references/rubric-checks.md) when available.
+4. A fresh pass requires evidence for every agreed criterion and every in-scope deliverable. If evidence is inaccessible, name it. A clear omission from the original ask blocks completion unless the user explicitly removed it from scope. On failure, target the failed criterion and recheck if budget permits. Stop and ask after two attempts at the same criterion using different approaches. If no independent agent is available, apply the same checks yourself and identify the same-context review.
 
-### 1. Size check
+## Receipt
 
-Estimate the new tokens this prompt will add: what you must read, tool output, what you will write, reasoning. Leave out the fixed session context. Make no tool calls for this step. Method: [references/estimating.md](references/estimating.md).
+Use **done, verified** only after a fresh pass. Use **unverified pass** for a same-context pass and **stopped, not done** for missing work, inaccessible proof, an unaffordable next step, or a failing check. Report each criterion and its deciding evidence, any gaps, number of rounds, and the check type. Explain any overshoot, including one on a successful last step.
 
-### 2. Gate
+- For a verified pass, complete only the goal this run created. Use its returned final token total against the approved budget. Otherwise use the latest owned-goal reading, or label estimated work a rough count when no goal was created.
+- If this run's mark succeeded, run `node scripts/usage.mjs --report`. For a valid run-scoped split, price it with `node scripts/cost.mjs --input <input> --cached <cached> --output <output>`. The budget counts new work. The session split also counts cached input. If multiple models contributed, identify a single-model estimate as approximate.
+- If the split is unavailable but the owned-goal total is known, `node scripts/cost.mjs --total <tokens>` gives an approximate equivalent. Otherwise show available tokens and the reason price is unknown. Always identify the price-table date when quoting dollars. With text-only delivery, use rough figures where measurement is unavailable.
+- Once after the first full receipt in a conversation (including a stopped run), offer an optional feedback link or an Agensi review. Ask what kind of task they tried, whether they would use it again, and the one thing they would change. Let them choose what to share. Never attach prompts, files, receipts or logs or submit feedback automatically. [Share public beta feedback](https://github.com/livastar/context-compass/issues/new?title=Goal%20Budget%20Planner%20beta%20feedback&body=Task%20type%20%28please%20leave%20out%20private%20details%29%3A%0AWould%20you%20use%20it%20again%3F%20Why%3F%0AOne%20thing%20to%20change%3A)
 
-If the estimate is below `thresholdTokens`: do the task normally and end with one line, nothing else from this skill.
-
-```text
-Goal Budget Planner: small task, ran directly. About 2,100 tokens (rough count).
-```
-
-Otherwise continue.
-
-### 3. Criteria
-
-Propose 3 to 7 criteria. Each one is pass or fail, checkable by someone who did not do the work, and together they cover the whole ask. Prefer a command that decides ("npm test passes") over a judgement. For written work use countable or quotable tests ("under 180 words", "offers only what the policy allows"). Every criterion must be checkable in this workspace with what is at hand: name the command, file or source document that decides it. Do not write a criterion about something you cannot open or run here (a live page, a screen you cannot see). The user accepts, edits or replaces them. Do not start until they agree.
-
-### 4. Approaches
-
-List 2 or 3 ways to do the task with a rough token figure each. Pick one and give one line on why. Ask the user to choose only if the options differ by about 2x or more in cost, or differ in risk.
-
-### 5. Approval card
-
-Add one fresh check per expected round to the estimate (`verifierOverheadTokens` each). Then run:
-
-```bash
-node scripts/cost.mjs --estimate <tokens> --multiplier <budgetMultiplier>
-```
-
-The script reads the model id from the session. Do not pass `--model` from memory.
-
-Show this card, in this layout, and wait. Nothing is spent on the task before a yes.
-
-```text
-GOAL BUDGET PLANNER  ·  approval needed
-
-Done means:
-  1. ...
-  2. ...
-
-Approach: <chosen> (<why, one line>)
-  Other options: <option> (about 2x), <option> (risky)
-
-Estimate:  42,000 tokens   about $0.42   rough estimate
-Budget:    84,000 tokens   about $0.84   I check spend before every step and stop at this line
-Includes about 30,000 tokens per fresh check.
-Prices: API list price equivalent, table dated <tableDate>. On a ChatGPT plan this is a size guide, not a bill.
-
-Reply: yes  /  change budget  /  edit criteria
-```
-
-If the model is not in the price table, show tokens only and say why.
-
-### 6. Start
-
-The yes on the card is the user's explicit request for a goal with that budget. Call `create_goal` with the task as the objective and `token_budget` set to the approved budget. Then run `node scripts/usage.mjs --mark`.
-
-If `create_goal` is missing or fails (for example a goal is already active): continue without it, count roughly (about 4 characters per token for what you read and write), and label every figure "rough count, not from Codex".
-
-### 7. Work a round
-
-Before each round call `get_goal`. Start the round only if the round plus its check fits in `remainingTokens`, keeping about 3 percent of the budget for the receipt. If it does not fit, go to 9c.
-
-Do the work with the chosen approach. At a real decision point with several valid options, show the options with a rough cost each and ask.
-
-Codex does not stop a step that runs past the budget. These checks are what keep the run inside it. If a step does overshoot, stop and say so plainly in the receipt.
-
-### 8. Verify with fresh context
-
-Call `get_goal`. If a check no longer fits, go to 9c.
-
-Start a sub-agent with no history: `spawn_agent` with `fork_turns: "none"`. Send only the brief in [references/verifier-brief.md](references/verifier-brief.md) with its five inputs. Never send your summary, reasoning or opinion of the work. Wait for the verdict. Only its PASS counts.
-
-Technical work is checked by running things. Written work is checked as a rubric: [references/rubric-checks.md](references/rubric-checks.md).
-
-If no sub-agent can be started, run the same brief yourself, label the result "unverified pass, checked in the same context (weaker)", and never call it done.
-
-### 9. Decide
-
-- **Pass.** Stop now, even with budget left. Go to 10.
-- **Fail, budget left.** Switch to another approach from step 4, or a new one aimed at the failing criteria. Say which and why. Go to 7. If the same criterion fails twice with two approaches, stop and ask the user.
-- **Budget reached.** Stop. Show the card below and wait. Never continue without a yes.
-
-```text
-GOAL BUDGET PLANNER  ·  budget reached, stopped
-
-Passing:  1, 3, 4
-Failing:  2 (<what the check found>)
-Spent:    84,000 of 84,000 tokens
-To finish I estimate 20,000 more tokens, about $0.20.
-
-Reply: extend by 20,000  /  extend by another amount  /  stop here
-```
-
-### 10. Receipt
-
-Call `get_goal` for tokens against the budget. Run `node scripts/usage.mjs --report`, then price the split:
-
-```bash
-node scripts/cost.mjs --input <input> --cached <cached> --output <output>
-```
-
-On a verified pass, call `update_goal` with status complete. Otherwise leave the goal as it is.
-
-Use this layout:
-
-```text
-GOAL BUDGET PLANNER  ·  done, verified
-
-  ✓ 1. All existing tests pass          (ran: npm test, 48 passed)
-  ✓ 2. New test covers empty cart       (ran: npm test cart.empty)
-
-Rounds: 2   (round 1 failed criterion 2, switched approach)
-Spent:  51,300 of 84,000 budget tokens   estimate was 42,000
-Price:  about $0.61, API list price equivalent, table dated <tableDate>
-        (from the session log: 412,000 input, 371,000 of it cached, 2,900 output)
-Check:  fresh-context verifier
-```
-
-Rules for the receipt:
-
-- The headline is one of: "done, verified", "unverified pass", "stopped, not done". Never "done" without a fresh-context PASS.
-- Budget tokens come from the goal and count new work only. The price uses the session log, which also includes cached input, so its token figures are larger. Show both as above.
-- If `usage.mjs` reports `unavailable`, price the goal total with `cost.mjs --total` and write "price is approximate".
-- If spend passed the budget, say by how much and in which step.
-- If the measured cost of the check differs a lot from `verifierOverheadTokens`, save the new value with `settings.mjs set`.
-
-## Plan mode
-
-In plan mode, write steps 3 to 5 into the plan and change nothing. The run starts at step 6 after the user leaves plan mode and says yes.
-
-## Always-on
-
-Codex has no always-apply switch for skills. Always-on is two lines in the user's `AGENTS.md`. Offer them at setup, show the exact text, and write only after a yes. If you cannot write the file, show the lines for the user to paste.
-
-```markdown
-<!-- goal-budget-planner:start -->
-Before each prompt, use the goal-budget-planner skill: size the task and run its full flow when the estimate is above my threshold. Pause words: "budget skip" (this prompt), "budget off" (this session).
-<!-- goal-budget-planner:end -->
-```
-
-## Never
-
-- Spend past the approved budget without a yes.
-- Start work on a larger task before the criteria and budget are agreed.
-- Call a result done on your own check.
-- Change the criteria after the work started, unless the user asks.
-- Send the verifier anything except the five inputs.
-- State a saving, a pass rate or a quality gain. None is measured.
+In plan mode, deliver the card and wait for permission to execute outside plan mode. This beta has no measured savings or quality improvement.

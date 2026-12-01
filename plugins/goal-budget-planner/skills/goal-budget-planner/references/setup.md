@@ -1,25 +1,15 @@
-# Setup questions
+# Configure or remove always-on
 
-Ask these once, on first use. Keep it short. Save with `node scripts/settings.mjs set key=value` and always include `setupDone=true`.
+One-off trials use the defaults. If the user asks for setup, show the current settings and ask whether they want the planner for every prompt over an estimated size, or only when requested. The default threshold for always-on is 5,000 new work tokens before verification. An explicitly requested run can be smaller.
 
-```text
-Goal Budget Planner setup. Two quick questions.
+For always-on, show this block and the target `AGENTS.md` before writing. A project file applies to that project. A user-level file applies more broadly. Write the block once only where the user chooses.
 
-1. Run on every prompt?
-   I size each prompt. Small ones just run, with a one-line note. Larger ones get the
-   full flow: agreed criteria, a budget you approve, a fresh check, a receipt.
-   (yes / no, call me by name only)
-
-2. Where is the line between small and large?
-   Default: about 5,000 estimated tokens. (keep / set a number)
-
-You can pause me any time: "budget skip" for one prompt, "budget off" for this session.
+```markdown
+<!-- goal-budget-planner:start -->
+Before each prompt, use the goal-budget-planner skill to size the task. Use its approval card when the estimate reaches my threshold. “budget skip” pauses it for this prompt. “budget off” pauses it for this session.
+<!-- goal-budget-planner:end -->
 ```
 
-- Answer 1 yes: `alwaysOn=true`, then offer the two `AGENTS.md` lines from the main skill file. Write them only after a second yes.
-- Answer 1 no: `alwaysOn=false`. The skill then runs only when called by name.
-- Answer 2: `thresholdTokens=<number>`.
+Save confirmed settings with `node scripts/settings.mjs set setupDone=true alwaysOn=true thresholdTokens=<number>` relative to the installed skill. If the user wants by-name only, set `alwaysOn=false` and offer to remove any existing marked block. If the skill is delivered as text or settings cannot be written, apply the user's preferences in the current conversation and tell them which settings were saved.
 
-Say once, after setup: each fresh check costs about one base context (about 30,000 tokens on a typical setup with several plugins), so the full flow is not worth it for small tasks. That is what the threshold is for.
-
-No usage data is collected and nothing is sent anywhere.
+On `budget uninstall`, show any matching block and its path. On confirmation, remove only that block and save `alwaysOn=false`. To remove the plugin itself use the Codex plugin manager.

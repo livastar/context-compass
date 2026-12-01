@@ -1,123 +1,79 @@
-# Goal Budget Planner (beta)
+# Goal Budget Planner · free beta
 
-A Codex skill. Before a larger task starts, you agree what "done" means and the most it may cost. Codex works inside that limit. A fresh check that did not do the work decides whether it is done. You get a receipt.
+Use this Codex skill when you need evidence before handing work to someone else. You approve the checks and budget together. A fresh agent runs the tests or compares the draft with your sources. You get a receipt showing what passed, what remains open, and the tokens spent.
 
-**Status: beta. Its effect on results has not been measured.** It adds cost. See "What it costs" below before you turn it on for everything.
+In a checkout pilot, the tests could prove an empty cart totaled zero. They could not prove which currency a shopper saw. The verifier flagged the missing display evidence and the run stopped. That distinction matters when you're deciding whether to ship a fix.
 
-![Agree, work inside the budget, checked fresh](../../assets/goal-budget-planner/01-hero.png)
-
-## What you get
-
-- **A finish line you own.** 3 to 7 pass or fail criteria that you accept or edit before work starts.
-- **A budget you approve.** A rough token estimate, a budget of twice that, and an API list price equivalent for both.
-- **Spend checks.** The run is a Codex goal with your budget. The skill reads the spend before every step and stops to ask when the budget is reached.
-- **A second opinion that counts.** A new agent with no memory of the work tests each criterion. Code is checked by running things. Written work is checked against the criteria with quoted evidence.
-- **A receipt.** Each criterion with its evidence, rounds, tokens against the budget, and the price.
-- **Small prompts stay small.** Below your threshold the prompt just runs, with a one-line note.
+![How Goal Budget Planner works](../../assets/goal-budget-planner/01-hero.png)
 
 ## Install
 
-GitHub plugin for Codex:
+Run these commands in a terminal, then open a Codex chat.
 
 ```bash
 codex plugin marketplace add livastar/context-compass
 codex plugin add goal-budget-planner@livastar-context-tools
 ```
 
-Then say "Set up Goal Budget Planner", or just call it by name on a task. It asks two questions once:
+If you already use the default-branch marketplace, refresh it with `codex plugin marketplace upgrade livastar-context-tools`, then install the plugin. If you installed the PR preview, check the source with `codex plugin marketplace list`. To switch deliberately to the default branch, run `codex plugin marketplace remove livastar-context-tools` before the two commands above.
 
-1. Run on every prompt, or only when called by name?
-2. Where is the line between small and large? Default: about 5,000 estimated tokens.
+## Try it in one chat
 
-"Every prompt" needs two lines in your `AGENTS.md`, because Codex has no always-apply switch for skills. The skill shows the lines and writes them only after a yes.
+Paste this into Codex. The example contains the customer message and the entire policy the verifier needs.
 
-![Install in three steps](../../assets/goal-budget-planner/02-install.png)
-
-## Pause or remove
-
-| Say | Effect |
-| --- | --- |
-| `budget skip` | Skips the skill for this prompt. |
-| `budget off` | Skips it for this session. |
-| `budget uninstall` | Removes the two always-on lines after a yes. |
-
-Remove the plugin with `codex plugin remove goal-budget-planner`. The only file left is `~/.config/goal-budget-planner/settings.json`.
-
-## One run
-
-![Approval card](../../assets/goal-budget-planner/03-approval.png)
-
-![The receipt](../../assets/goal-budget-planner/05-result.png)
-
-![How one run goes](../../assets/goal-budget-planner/06-flow.png)
-
-## What it costs
-
-Measured once each on 2026-11-30, codex-cli 0.171.0, `gpt-6.2-astra`, medium effort, one small bug fix (an empty-cart total with a discount code, 4 existing tests). Prices are API list price equivalents from the table dated 2026-11-30.
-
-| Run | Result | Input tokens | Of which cached | Output | Price |
-| --- | --- | --- | --- | --- | --- |
-| Plain Codex | Fixed, 5 of 5 tests pass | 214,646 | 190,208 | 402 | about $0.29 |
-| With the skill, whole conversation | Fixed, 8 of 8 tests pass, verified by a fresh agent | 731,965 | 662,400 | 2,573 | about $0.92 |
-
-So on a small, easy task the full flow cost about three times as much and plain Codex was also right. That is two runs, not a study. The reasons are structural:
-
-- A fresh check loads the whole base context of a new agent. Here that was about 29,000 new tokens before it read anything.
-- Agreeing criteria and a budget takes two extra turns.
-
-Use the full flow where a wrong "done" is expensive. Leave small tasks under the threshold.
-
-In the first real run the fresh check refused to pass a criterion it could not test in the workspace ("shows zero in the cart's currency"), and the skill reported "stopped, not done" instead of "done". The skill text now asks for criteria that can be checked with what is at hand.
-
-## Limits
-
-- **Not a hard cap.** Codex did not stop a test goal that ran past its token budget (1,715 of 1,500). The skill's own checks between steps keep a run inside the budget. One step can overshoot, and the receipt says so when it does.
-- **Two token figures.** The budget counts new work, as Codex goals do. The price also includes cached input, so the session totals are much larger.
-- **The estimate is rough.** It is there to set a sensible budget.
-- **Dollars are a size guide.** On a ChatGPT plan you do not pay per token. Models missing from the price table show tokens only.
-- **A pass is only as good as the criteria.** Weak criteria give a verified pass on a weak result.
-- **No fresh agent, no "done".** If Codex cannot start a sub-agent, the check runs in the same context and the result is labelled "unverified pass".
-- **Non-interactive runs.** Under `codex exec` nobody can approve a budget, so the skill only adds the one-line note unless the prompt already contains criteria and a budget.
-- **Tested on one Codex version** (0.171.0, macOS). See [spike-findings.md](spike-findings.md) for what was and was not verified, including the unverified `onboardingSkill` manifest entry.
-
-## Privacy
-
-Everything runs on your machine. No hooks. No network calls. No usage data is collected or sent. The scripts read token totals and the model id from your local Codex session log, read the price table, and write one settings file in your config folder.
-
-## How it is built
-
-| Path | What |
-| --- | --- |
-| `plugins/goal-budget-planner/skills/goal-budget-planner/SKILL.md` | The skill. |
-| `.../references/` | Setup questions, verifier brief, rubric checks, estimating method, `prices.json`. |
-| `.../scripts/*.mjs` | Generated by `npm run build` from `src/goal-budget-planner/*.ts`. Node built-ins only. |
-| `docs/goal-budget-planner/visuals/` | `spec.json` and the six SVG sources. |
-| `assets/goal-budget-planner/` | Upload-ready PNG and GIF exports. |
-
-```bash
-npm run check                                # typecheck, lint, build, tests, metadata
-npm run package:goal-budget-planner          # dist/agensi/goal-budget-planner.zip
-npm run build:goal-budget-planner-visuals    # SVG from spec.json
-npm run export:goal-budget-planner-visuals   # PNG and GIF, needs Google Chrome
+```text
+$goal-budget-planner Use the full workflow for this small trial. Draft a reply to this customer: “My order is nine days late. Can I have my money back?”
+Policy: For orders at least seven days late, support may refund the shipping fee. A full refund requires a confirmed lost parcel. This parcel is in transit.
+Keep the reply under 80 words. Offer the shipping-fee refund, explain when a full refund is available, and ask whether to process the shipping-fee refund. Show me the checks and token budget before drafting.
 ```
 
-Update `references/prices.json` from the source page named in the file and change its date. A monthly job opens an issue when the table is older than 45 days.
+Your first response should be one approval card. Check the criteria, the estimate (including the fresh agent), and the proposed budget. Reply `yes`, request a change, or stop there. A one-off trial uses the defaults. You only need settings if you want to change how future runs work.
 
-## Visuals for the listing
+After approval, the verifier can count the words, quote the offer and question, and compare the refund conditions with the policy above. On a coding task, give it the command or test fixture that can reproduce the problem. For example, ask it to fix an empty cart returning a negative total with a fixed discount, add a failing regression test first, and check the existing percentage-discount cases.
 
-Six gallery stills (1280 x 720 PNG), each with an animated GIF of the same card, plus `logo-512.png`. All are under 1 MB.
+![An approval card from the checkout pilot](../../assets/goal-budget-planner/03-approval.png)
 
-| Slot | File | Shows | Figures |
-| --- | --- | --- | --- |
-| 1 | `01-hero` | The promise and the three parts | none |
-| 2 | `02-install` | Install commands and the two setup questions | none |
-| 3 | `03-approval` | The approval card | from one real run |
-| 4 | `04-run` | A failed check, an approach switch, a pass | illustration, example figures |
-| 5 | `05-result` | The receipt | from one real run |
-| 6 | `06-flow` | The whole flow and what it does not do | none |
+## Read the receipt
 
-Slot 6 will be replaced by a chart of measured results once an eval has run. No recorded screen capture exists yet.
+Each criterion has a verdict and evidence such as a test result, a word count, or a quote. A fresh verifier's pass ends the run. If it couldn't check a requirement, the receipt identifies the missing proof. If independent verification was unavailable, a same-context pass is marked unverified.
 
-## Credit
+![A receipt from the checkout pilot](../../assets/goal-budget-planner/05-result.png)
 
-The idea of a loop that keeps going until an independent check passes follows [tryhard](https://github.com/AbhishekBarali/tryhard) by Abhishek Barali (MIT). This skill is separate work and copies no text from it. What differs: you own the criteria, the cost is estimated and limited up front, the approach changes after a failed round, and written work is in scope.
+**Tokens and price measure different things.** Goal tokens count new work toward the approved budget. The API list price equivalent includes cached input at its own rate and uses a dated local price table. On a ChatGPT plan the dollar figure is a size guide. Missing model prices yield tokens only. Missing run-level usage makes any price based on a goal total approximate.
+
+**One step can overshoot.** The planner checks before starting work rounds and before verification. Codex can finish a step beyond the budget. A test goal used 1,715 of 1,500 tokens. The receipt identifies an overshoot and the planner asks before more work.
+
+## What the pilot cost
+
+One comparison used the same small checkout bug on Codex CLI 0.171.0 on macOS, with `gpt-6.2-astra` at medium effort. Figures use API list prices from November 30, 2026.
+
+| Whole conversation | Result | Input (cached portion) | Output | Price equivalent |
+| --- | --- | --- | --- | --- |
+| Plain Codex | Fixed the bug. 5 of 5 tests passed. | 214,646 (190,208) | 402 | $0.29 |
+| With the planner | Fixed the bug. A fresh agent verified 8 of 8 tests. | 731,965 (662,400) | 2,573 | $0.92 |
+
+The approved work in the planner run used 36,461 of 66,000 goal tokens. The $0.92 covers the whole conversation, including planning. Starting a fresh verifier consumed roughly 29,000 new tokens on the test machine before it examined the work. On this easy fix both approaches succeeded. These observations establish neither expected savings nor a general quality gain. [Pilot methods and limits](spike-findings.md)
+
+## Share one run
+
+Would you use the planner on your next task? Tell us the kind of work you tried, why you'd use it again or skip it, and one thing you'd change. If you stopped at installation or the approval card, tell us where. There's no need to share a prompt, customer details, code, or a receipt. The free beta will inform what goes into the paid v2. The link opens an editable public issue draft that you choose whether to submit. [Share beta feedback on GitHub](https://github.com/livastar/context-compass/issues/new?title=Goal%20Budget%20Planner%20beta%20feedback&body=Task%20type%20%28please%20leave%20out%20private%20details%29%3A%0AWould%20you%20use%20it%20again%3F%20Why%3F%0AOne%20thing%20to%20change%3A)
+
+## Settings, compatibility and privacy
+
+- Call `$goal-budget-planner` for one task. Say “Set up Goal Budget Planner” to change the 5,000-token size threshold or enable always-on. A small prompt routed through always-on runs directly. An explicit request for the full check still gets an approval card.
+- Always-on adds a marked block to your `AGENTS.md` with your approval. Say `budget skip` for one prompt, `budget off` for the session, or `budget uninstall` to remove that block. To uninstall the plugin itself, run `codex plugin remove goal-budget-planner@livastar-context-tools`.
+- Codex goals and sub-agents support the full workflow. Node 22 or later runs the local helpers. Without the helpers, estimates are rough and the receipt uses tokens only. For an unattended full run, supply the agreed criteria and an explicit token budget in the prompt.
+- The helpers read local Codex logs for token counts and model information, consult the local price table and may use your configured model as a fallback. They write a temporary usage mark for the run and store preferences in a local settings file when you set them. They make no network calls. There is no telemetry, and the skill never posts feedback for you.
+
+## Build and gallery
+
+```bash
+npm run check
+npm run package:goal-budget-planner
+npm run build:goal-budget-planner-visuals
+npm run export:goal-budget-planner-visuals
+```
+
+The Agensi package is written to `dist/agensi/goal-budget-planner.zip`. Gallery PNGs and GIFs live under `assets/goal-budget-planner/`. Images 3 and 5 use the observed checkout run. Image 4 illustrates a switch in approach. A monthly check opens an issue when the bundled price table exceeds 45 days of age.
+
+The independent verification loop draws on Abhishek Barali's MIT-licensed work. [tryhard](https://github.com/AbhishekBarali/tryhard)
