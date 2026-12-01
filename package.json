@@ -21,8 +21,11 @@
     "quality"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/build-plugin-script.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/build-plugin-script.mjs && node scripts/build-goal-budget-planner.mjs",
+    "package:goal-budget-planner": "npm run build && node dist/src/goal-budget-planner/agensi-package.js",
     "build:visuals": "node scripts/build-skill-visuals.mjs",
+    "build:goal-budget-planner-visuals": "node scripts/build-goal-budget-planner-visuals.mjs",
+    "export:goal-budget-planner-visuals": "node scripts/export-goal-budget-planner-visuals.mjs",
     "export:visuals": "node scripts/export-visuals.mjs",
     "check:visuals": "node scripts/check-visuals.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",

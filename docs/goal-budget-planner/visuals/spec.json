@@ -1,0 +1,313 @@
+{
+  "note": "Copy for the Goal Budget Planner explainers. Images 3 and 5 use figures from one real run (codex-cli 0.171.0, gpt-6.2-astra, 2026-11-30). Image 4 is an illustration with example figures.",
+  "footer": "Goal Budget Planner · free beta for Codex · effect on results not yet measured",
+  "hero": {
+    "title": "What did Codex actually verify before you ship?",
+    "sub": "Agree on the tests and a token budget. A fresh agent checks the result and shows you the evidence.",
+    "panels": [
+      [
+        "Set the criteria",
+        [
+          "Name what has to pass",
+          "See the cost of the independent check",
+          "Approve the criteria and budget together"
+        ]
+      ],
+      [
+        "Check spend",
+        [
+          "Review usage between steps",
+          "A step can overshoot the budget",
+          "Decide whether to fund another round"
+        ]
+      ],
+      [
+        "Read the receipt",
+        [
+          "See what a fresh agent tested",
+          "Check evidence for each criterion",
+          "See how many tokens the run used"
+        ]
+      ]
+    ],
+    "bar": "Stops at the first verified pass, even with budget left",
+    "chips": [
+      "Bug fixes",
+      "Policy-sensitive drafts",
+      "Local usage readings",
+      "Free beta"
+    ]
+  },
+  "install": {
+    "title": "Try one task with Goal Budget Planner",
+    "sub": "The free beta works by name on your first task. You can set preferences later.",
+    "steps": [
+      [
+        "Add the marketplace",
+        "codex plugin marketplace add livastar/context-compass",
+        true
+      ],
+      [
+        "Install the plugin",
+        "codex plugin add goal-budget-planner@livastar-context-tools",
+        true
+      ],
+      [
+        "Start a new chat in Codex",
+        "Call the skill by name and describe what you want checked.",
+        false
+      ]
+    ],
+    "questions": [
+      [
+        "Want it on larger prompts automatically?",
+        "You can enable this later in setup."
+      ],
+      [
+        "How large should a prompt be?",
+        "The default threshold is about 5,000 tokens."
+      ]
+    ],
+    "pause": "Pause any time: budget skip · budget off",
+    "promptLabel": "TRY THIS ONE-OFF PROMPT",
+    "prompt": "$goal-budget-planner Run the full check. Draft a reply to an order nine days late. Our policy refunds shipping after seven days. Offer only what it covers. Keep the reply under 80 words.",
+    "after": [
+      "Read the criteria and budget on one card.",
+      "Approve or edit them before Codex drafts."
+    ]
+  },
+  "approval": {
+    "title": "You approve the criteria and the budget first",
+    "sub": "“Checkout shows the wrong total when the cart is empty and a discount code is still applied. Can you fix it?”",
+    "card": [
+      [
+        "GOAL BUDGET PLANNER  ·  approval needed",
+        "head"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Done means:",
+        "dim"
+      ],
+      [
+        "  1. total([], code) returns 0 for SAVE10 and FIVEOFF",
+        ""
+      ],
+      [
+        "  2. An empty cart totals 0 with no code or an unknown code",
+        ""
+      ],
+      [
+        "  3. The new test fails before the fix and passes after.",
+        ""
+      ],
+      [
+        "     npm test and npm run lint pass",
+        ""
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Approach: add the four cases, then fix total()",
+        ""
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Estimate:  33,000 tokens   about $0.53   rough estimate",
+        "num"
+      ],
+      [
+        "Budget:    66,000 tokens   about $1.06   checked between steps",
+        "num"
+      ],
+      [
+        "Includes about 30,000 tokens for one fresh check.",
+        "dim"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "Reply: yes  /  change budget  /  edit criteria",
+        "ok"
+      ]
+    ],
+    "notes": [
+      [
+        "You own the finish line",
+        "Edit or replace any criterion before work starts."
+      ],
+      [
+        "You set the budget",
+        "A step can overshoot. Codex asks before starting more work."
+      ],
+      [
+        "How to read the price",
+        "API list price equivalent from 30 Nov 2026. ChatGPT plan billing is separate."
+      ]
+    ],
+    "caption": "Figures from one real run on a small bug fix, 30 Nov 2026. Yours will differ."
+  },
+  "run": {
+    "title": "A run: check, switch approach, stop at the pass",
+    "sub": "Task: merge two customer exports, remove duplicates and fix the date formats.",
+    "rows": [
+      [
+        "Round 1",
+        "Merge with a plain join",
+        "Script written and run.",
+        "plain",
+        22
+      ],
+      [
+        "Fresh check",
+        "FAIL on criterion 2",
+        "Anna@shop.com and anna@shop.com were both kept.",
+        "stop",
+        40
+      ],
+      [
+        "Switch approach",
+        "Match emails without regard to case",
+        "Said out loud, with the reason.",
+        "plain",
+        44
+      ],
+      [
+        "Round 2",
+        "Rerun on both exports",
+        "Output matches the expected file row for row.",
+        "plain",
+        58
+      ],
+      [
+        "Fresh check",
+        "PASS on all 4 criteria",
+        "Stopped here, with budget left.",
+        "ok",
+        76
+      ]
+    ],
+    "meter": {
+      "label": "SPEND AGAINST BUDGET",
+      "budget": "Budget 120,000 tokens",
+      "spent": "Spent 91,000 tokens",
+      "rule": "Spend checked between steps"
+    },
+    "caption": "Illustration of the flow with example figures. Not a measured result."
+  },
+  "result": {
+    "title": "What passed, and what did it cost?",
+    "sub": "After the receipt you can share one detail about when you would use the skill again.",
+    "head": "GOAL BUDGET PLANNER  ·  done, verified",
+    "rows": [
+      [
+        "1. Empty cart totals 0 for SAVE10 and FIVEOFF",
+        "ran: npm test, 8 passed"
+      ],
+      [
+        "2. Empty cart totals 0 with no code or an unknown code",
+        "ran: npm test, 8 passed"
+      ],
+      [
+        "3. New test fails before the fix, passes after. Lint passes",
+        "FIVEOFF gave -5 on a copy of the original"
+      ]
+    ],
+    "bars": [
+      [
+        "Estimate",
+        33000,
+        "33,000"
+      ],
+      [
+        "Spent",
+        36461,
+        "36,461"
+      ],
+      [
+        "Budget",
+        66000,
+        "66,000"
+      ]
+    ],
+    "facts": [
+      "1 round",
+      "Fresh-context verifier",
+      "About $0.46, API list price equivalent"
+    ],
+    "caption": "From one real run on a small bug fix, 30 Nov 2026. One run is not proof."
+  },
+  "flow": {
+    "title": "How one run goes",
+    "sub": "Call the planner for one task, or turn it on for larger prompts in setup.",
+    "steps": [
+      [
+        "Size check",
+        "Estimate the work and the check.",
+        [
+          "Always-on skips small tasks",
+          "plain"
+        ]
+      ],
+      [
+        "Criteria",
+        "Name a check for each requested outcome.",
+        null
+      ],
+      [
+        "Approaches",
+        "2 or 3 ways, each with a rough cost.",
+        null
+      ],
+      [
+        "Approval",
+        "Agree on criteria and budget on one card.",
+        [
+          "Task starts after approval",
+          "ok"
+        ]
+      ],
+      [
+        "Work",
+        "Check spend before the next step.",
+        [
+          "Budget reached: stop and ask",
+          "stop"
+        ]
+      ],
+      [
+        "Fresh check",
+        "A new agent tests each criterion.",
+        [
+          "Fail: switch approach, go again",
+          "stop"
+        ]
+      ],
+      [
+        "Receipt",
+        "Read the evidence and the cost.",
+        [
+          "Never “done” without a fresh pass",
+          "ok"
+        ]
+      ]
+    ],
+    "limitsLabel": "WHAT IT DOES NOT DO",
+    "limits": [
+      "Guarantee correct work",
+      "Stop Codex in the middle of a step",
+      "Save tokens on small tasks",
+      "Track or send any usage data"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+name: Price table age
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open an issue when the price table is older than 45 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=plugins/goal-budget-planner/skills/goal-budget-planner/references/prices.json
+          date=$(jq -r .date "$file")
+          age=$(( ( $(date -u +%s) - $(date -u -d "$date" +%s) ) / 86400 ))
+          echo "Price table dated $date is $age days old."
+          if [ "$age" -le 45 ]; then exit 0; fi
+          title="Goal Budget Planner price table is $age days old"
+          if gh issue list --state open --search "Goal Budget Planner price table in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "An issue is already open."
+            exit 0
+          fi
+          gh issue create --title "$title" --body "The table in \`$file\` is dated $date. Read the source page named in the file, update the rates and the date, and run \`npm run check\`."

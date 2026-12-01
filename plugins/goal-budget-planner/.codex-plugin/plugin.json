@@ -1,0 +1,49 @@
+{
+  "name": "goal-budget-planner",
+  "version": "0.1.0",
+  "description": "Beta. Agree on a token budget for a Codex task and see what an independent reviewer could verify.",
+  "author": {
+    "name": "DS Light / Stanislav Ivanov",
+    "url": "https://ivanostanis.com"
+  },
+  "homepage": "https://livastar.observer",
+  "repository": "https://github.com/livastar/context-compass",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "goals",
+    "budget",
+    "verification",
+    "local-first"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Goal Budget Planner",
+    "shortDescription": "Agree on a budget and get a second check.",
+    "longDescription": "A free beta for work you want independently checked before you hand it off. Approve the criteria and token budget together. A fresh reviewer runs tests or compares the result with your sources. The receipt shows what passed, what remains, and what the check cost. Try it once without changing your settings. Codex checks spend between steps, and a step can overshoot. Its effect on quality and cost has not been measured.",
+    "developerName": "DS Light / Stanislav Ivanov",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://livastar.observer",
+    "privacyPolicyURL": "https://livastar.observer",
+    "termsOfServiceURL": "https://livastar.observer",
+    "defaultPrompt": [
+      "Use $goal-budget-planner to budget a checkout fix. Show me what a second reviewer would test before editing.",
+      "Use $goal-budget-planner to check a customer reply against the policy I provide.",
+      "Set up Goal Budget Planner."
+    ],
+    "brandColor": "#166534",
+    "composerIcon": "./assets/goal-budget-planner-small.svg",
+    "logo": "./assets/goal-budget-planner.svg",
+    "screenshots": []
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/goal-budget-planner/SKILL.md"
+    }
+  }
+}

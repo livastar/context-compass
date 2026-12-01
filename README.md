@@ -22,6 +22,19 @@ The default output is a Markdown report with:
 
 Every recommendation cites file evidence.
 
+## Goal Budget Planner · free beta
+
+When Codex says a fix is done, what evidence would let you ship it? Goal Budget Planner puts the tests and a token estimate on one card before work begins. After you approve the budget, a fresh agent runs the checks. The receipt shows which checks passed, what the agent could verify, and how much the work used.
+
+Install the free beta from the Codex marketplace.
+
+```bash
+codex plugin marketplace add livastar/context-compass
+codex plugin add goal-budget-planner@livastar-context-tools
+```
+
+Try it on a checkout regression, or use the self-contained late-order example in the guide. The free beta takes one prompt and needs no setup questionnaire. Feedback from those runs will shape the paid v2. [Install and try it](docs/goal-budget-planner/README.md#install) · [Share beta feedback](https://github.com/livastar/context-compass/issues/new?title=Goal%20Budget%20Planner%20beta%20feedback&body=Task%20type%20%28please%20leave%20out%20private%20details%29%3A%0AWould%20you%20use%20it%20again%3F%20Why%3F%0AOne%20thing%20to%20change%3A)
+
 ## Paid Skill Visuals
 
 Each paid DS Light skill has a visual guide: what it does, how it acts, one sample run, and the result you should get. See [docs/skill-visuals](docs/skill-visuals/README.md).
